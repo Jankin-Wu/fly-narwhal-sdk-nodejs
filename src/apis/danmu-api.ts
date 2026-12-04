@@ -3,12 +3,22 @@ import { FlyNarwhalError } from '../errors';
 import {
   Danmaku,
   DanmakuQuery,
+  DanmuAccount,
+  DanmuDandanConfig,
+  DanmuFallbackServer,
+  DanmuProbeResult,
+  DanmuSourceConfig,
   asBool,
   asDouble,
   asInt,
   asObject,
   asString,
   danmakuQueryParams,
+  danmuAccountJson,
+  danmuDandanConfigJson,
+  danmuFallbackServerJson,
+  danmuProbeResult,
+  danmuSourceConfig,
 } from '../models';
 import type { SseEvent, Transport } from '../transport';
 
@@ -40,6 +50,58 @@ export class DanmuApi {
     return this.transport.openSse(ServerEndpoints.danmaku, {
       query: danmakuQueryParams(query),
     });
+  }
+
+  /** Reads the runtime-editable danmu source configuration. */
+  async getSourceConfig(): Promise<DanmuSourceConfig> {
+    const data = await this.transport.get(ServerEndpoints.danmuSourceConfig);
+    return danmuSourceConfig(asObject(data) ?? {});
+  }
+
+  async saveDandanRelay(config: DanmuDandanConfig): Promise<void> {
+    await this.transport.post(
+      ServerEndpoints.danmuSourceConfigDandan,
+      danmuDandanConfigJson(config),
+    );
+  }
+
+  /** Inserts (no id) or updates (with id) one fallback server. */
+  async saveFallbackServer(server: DanmuFallbackServer): Promise<void> {
+    await this.transport.post(
+      ServerEndpoints.danmuSourceConfigFallback,
+      danmuFallbackServerJson(server),
+    );
+  }
+
+  async deleteFallbackServer(id: number): Promise<void> {
+    await this.transport.request(
+      `${ServerEndpoints.danmuSourceConfigFallback}/${id}`,
+      { method: 'DELETE' },
+    );
+  }
+
+  /** Upserts the dandanplay open-network credentials and their enable switch. */
+  async saveDandanAccount(account: DanmuAccount): Promise<void> {
+    await this.transport.post(
+      ServerEndpoints.danmuSourceConfigDandanAccount,
+      danmuAccountJson(account),
+    );
+  }
+
+  async setDandanPreferred(options: { officialPreferred: boolean }): Promise<void> {
+    await this.transport.post(
+      ServerEndpoints.danmuSourceConfigDandanPreferred,
+      { official_preferred: options.officialPreferred },
+    );
+  }
+
+  /** Probes the official open API; the signature is computed server-side. */
+  async testDandanAccount(account: DanmuAccount): Promise<DanmuProbeResult> {
+    const data = await this.transport.post(
+      ServerEndpoints.danmuSourceConfigDandanAccountTest,
+      danmuAccountJson(account),
+    );
+    return danmuProbeResult(asObject(data) ?? {});
   }
 
   private parsePayload(data: string): Record<string, Danmaku[]> {

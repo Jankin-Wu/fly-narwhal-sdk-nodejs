@@ -370,3 +370,278 @@ export function danmakuQueryParams(query: DanmakuQuery): Record<string, string> 
     parent_guid: query.parentGuid,
   };
 }
+
+export function asNullableInt(value: unknown): number | null {
+  return value === null || value === undefined ? null : asInt(value);
+}
+
+export interface ThumbnailStatus {
+  guid: string;
+  status: string;
+  stale: boolean;
+  intervalMs: number | null;
+  thumbWidth: number | null;
+  thumbHeight: number | null;
+  tileCols: number | null;
+  tileRows: number | null;
+  sheetCount: number | null;
+  durationMs: number | null;
+  generation: number | null;
+  error: string | null;
+  errorCode: string | null;
+  raw: JsonObject;
+}
+
+export function thumbnailStatus(json: JsonObject): ThumbnailStatus {
+  return {
+    guid: asString(json.guid),
+    status: asString(json.status, 'NONE'),
+    stale: asBool(json.stale),
+    intervalMs: asNullableInt(json.intervalMs),
+    thumbWidth: asNullableInt(json.thumbWidth),
+    thumbHeight: asNullableInt(json.thumbHeight),
+    tileCols: asNullableInt(json.tileCols),
+    tileRows: asNullableInt(json.tileRows),
+    sheetCount: asNullableInt(json.sheetCount),
+    durationMs: asNullableInt(json.durationMs),
+    generation: asNullableInt(json.generation),
+    error: asNullableString(json.error),
+    errorCode: asNullableString(json.errorCode),
+    raw: json,
+  };
+}
+
+export interface ThumbnailGenerateRequest {
+  guid: string;
+  filePath: string;
+  force?: boolean;
+}
+
+export function thumbnailGenerateRequestJson(request: ThumbnailGenerateRequest): JsonObject {
+  return {
+    guid: request.guid,
+    file_path: request.filePath,
+    force: request.force ?? false,
+  };
+}
+
+export interface ThumbnailScanConfigRequest {
+  enabled: boolean;
+  cron: string;
+  dirs: string[];
+}
+
+export function thumbnailScanConfigRequestJson(
+  request: ThumbnailScanConfigRequest,
+): JsonObject {
+  return {
+    enabled: request.enabled,
+    cron: request.cron,
+    dirs: request.dirs,
+  };
+}
+
+export interface ThumbnailCronPreviewRequest {
+  cron: string;
+  count?: number;
+}
+
+export function thumbnailCronPreviewRequestJson(
+  request: ThumbnailCronPreviewRequest,
+): JsonObject {
+  return {
+    cron: request.cron,
+    ...(request.count === undefined ? {} : { count: request.count }),
+  };
+}
+
+export interface ThumbnailScanConfig {
+  enabled: boolean;
+  cron: string;
+  dirs: string[];
+  cronValid: boolean;
+  cronError: string | null;
+  nextRunTimeMs: number | null;
+  scanState: string | null;
+  currentDir: string | null;
+  scannedFiles: number | null;
+  lastRunTimeMs: number | null;
+  lastFinishTimeMs: number | null;
+  lastRunId: number | null;
+  lastRunSource: string | null;
+  lastStatus: string | null;
+  lastPhase: string | null;
+  lastSourcedCount: number | null;
+  lastQueuedCount: number | null;
+  lastGeneratedCount: number | null;
+  lastFailedCount: number | null;
+  lastGeneratingCount: number | null;
+  lastWaitingCount: number | null;
+  lastError: string | null;
+  lastInaccessibleDirs: string[];
+  raw: JsonObject;
+}
+
+export function thumbnailScanConfig(json: JsonObject): ThumbnailScanConfig {
+  return {
+    enabled: asBool(json.enabled),
+    cron: asString(json.cron),
+    dirs: asStringList(json.dirs),
+    cronValid: asBool(json.cronValid),
+    cronError: asNullableString(json.cronError),
+    nextRunTimeMs: asNullableInt(json.nextRunTimeMs),
+    scanState: asNullableString(json.scanState),
+    currentDir: asNullableString(json.currentDir),
+    scannedFiles: asNullableInt(json.scannedFiles),
+    lastRunTimeMs: asNullableInt(json.lastRunTimeMs),
+    lastFinishTimeMs: asNullableInt(json.lastFinishTimeMs),
+    lastRunId: asNullableInt(json.lastRunId),
+    lastRunSource: asNullableString(json.lastRunSource),
+    lastStatus: asNullableString(json.lastStatus),
+    lastPhase: asNullableString(json.lastPhase),
+    lastSourcedCount: asNullableInt(json.lastSourcedCount),
+    lastQueuedCount: asNullableInt(json.lastQueuedCount),
+    lastGeneratedCount: asNullableInt(json.lastGeneratedCount),
+    lastFailedCount: asNullableInt(json.lastFailedCount),
+    lastGeneratingCount: asNullableInt(json.lastGeneratingCount),
+    lastWaitingCount: asNullableInt(json.lastWaitingCount),
+    lastError: asNullableString(json.lastError),
+    lastInaccessibleDirs: asStringList(json.lastInaccessibleDirs),
+    raw: json,
+  };
+}
+
+export interface ThumbnailScanFailure {
+  filePath: string;
+  error: string;
+  kind: string;
+  raw: JsonObject;
+}
+
+export function thumbnailScanFailure(json: JsonObject): ThumbnailScanFailure {
+  return {
+    filePath: asString(json.filePath),
+    error: asString(json.error),
+    kind: asString(json.kind, 'FILE'),
+    raw: json,
+  };
+}
+
+export interface CronPreview {
+  valid: boolean;
+  error: string | null;
+  nextRuns: number[];
+  raw: JsonObject;
+}
+
+export function cronPreview(json: JsonObject): CronPreview {
+  return {
+    valid: asBool(json.valid),
+    error: asNullableString(json.error),
+    nextRuns: Array.isArray(json.nextRuns) ? json.nextRuns.map((item) => asInt(item)) : [],
+    raw: json,
+  };
+}
+
+export interface DanmuDandanConfig {
+  url: string;
+  enabled: boolean;
+  priority: number | null;
+}
+
+export function danmuDandanConfig(json: JsonObject): DanmuDandanConfig {
+  return {
+    url: asString(json.url).trim(),
+    enabled: asBool(json.enabled),
+    priority: asNullableInt(json.priority),
+  };
+}
+
+export function danmuDandanConfigJson(config: DanmuDandanConfig): JsonObject {
+  return {
+    url: config.url,
+    enabled: config.enabled,
+    ...(config.priority === null ? {} : { priority: config.priority }),
+  };
+}
+
+export interface DanmuFallbackServer {
+  id: number | null;
+  name: string | null;
+  url: string;
+  enabled: boolean;
+}
+
+export function danmuFallbackServer(json: JsonObject): DanmuFallbackServer {
+  const name = asNullableString(json.name);
+  return {
+    id: asNullableInt(json.id),
+    name: name === null || name.trim() === '' ? null : name.trim(),
+    url: asString(json.url).trim(),
+    enabled: asBool(json.enabled),
+  };
+}
+
+export function danmuFallbackServerJson(server: DanmuFallbackServer): JsonObject {
+  return {
+    ...(server.id === null ? {} : { id: server.id }),
+    ...(server.name === null ? {} : { name: server.name }),
+    url: server.url,
+    enabled: server.enabled,
+  };
+}
+
+export interface DanmuAccount {
+  appId: string;
+  appSecret: string;
+  enabled: boolean;
+  priority: number | null;
+}
+
+export function danmuAccount(json: JsonObject): DanmuAccount {
+  return {
+    appId: asString(json.app_id).trim(),
+    appSecret: asString(json.app_secret).trim(),
+    enabled: asBool(json.enabled),
+    priority: asNullableInt(json.priority),
+  };
+}
+
+export function danmuAccountJson(account: DanmuAccount): JsonObject {
+  return {
+    app_id: account.appId,
+    app_secret: account.appSecret,
+    enabled: account.enabled,
+    ...(account.priority === null ? {} : { priority: account.priority }),
+  };
+}
+
+export interface DanmuSourceConfig {
+  dandan: DanmuDandanConfig;
+  fallbackServers: DanmuFallbackServer[];
+  dandanAccount: DanmuAccount;
+  raw: JsonObject;
+}
+
+export function danmuSourceConfig(json: JsonObject): DanmuSourceConfig {
+  return {
+    dandan: danmuDandanConfig(asObject(json.dandan) ?? {}),
+    fallbackServers: asObjectList(json.fallback_servers).map(danmuFallbackServer),
+    dandanAccount: danmuAccount(asObject(json.dandan_account) ?? {}),
+    raw: json,
+  };
+}
+
+export interface DanmuProbeResult {
+  ok: boolean;
+  detail: string;
+  raw: JsonObject;
+}
+
+export function danmuProbeResult(json: JsonObject): DanmuProbeResult {
+  return {
+    ok: asBool(json.ok),
+    detail: asString(json.detail),
+    raw: json,
+  };
+}

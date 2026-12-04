@@ -2,16 +2,31 @@ import { ServerEndpoints } from '../endpoints';
 import {
   AnalyzeRequest,
   AnalysisStatus,
+  CronPreview,
   EpisodeSegments,
   HardwareAccelerationInfo,
   SmartSkipConfig,
+  ThumbnailCronPreviewRequest,
+  ThumbnailGenerateRequest,
+  ThumbnailScanConfig,
+  ThumbnailScanConfigRequest,
+  ThumbnailScanFailure,
+  ThumbnailStatus,
   UpdateSeasonStatusRequest,
   analysisStatus,
   analyzeRequestJson,
   asObject,
+  asObjectList,
+  cronPreview,
   episodeSegments,
   hardwareAccelerationInfo,
   smartSkipConfig,
+  thumbnailCronPreviewRequestJson,
+  thumbnailGenerateRequestJson,
+  thumbnailScanConfig,
+  thumbnailScanConfigRequestJson,
+  thumbnailScanFailure,
+  thumbnailStatus,
 } from '../models';
 import type { Transport } from '../transport';
 
@@ -70,5 +85,83 @@ export class AnalysisApi {
   async hardwareAcceleration(): Promise<HardwareAccelerationInfo> {
     const data = await this.transport.get(ServerEndpoints.hardwareAcceleration);
     return hardwareAccelerationInfo(asObject(data) ?? {});
+  }
+
+  async generateThumbnails(request: ThumbnailGenerateRequest): Promise<ThumbnailStatus> {
+    const data = await this.transport.post(
+      ServerEndpoints.thumbnailsGenerate,
+      thumbnailGenerateRequestJson(request),
+    );
+    return thumbnailStatus(asObject(data) ?? {});
+  }
+
+  async thumbnailStatus(options: {
+    guid: string;
+    filePath?: string;
+  }): Promise<ThumbnailStatus> {
+    const data = await this.transport.get(ServerEndpoints.thumbnailsStatus, {
+      guid: options.guid,
+      ...(options.filePath ? { file_path: options.filePath } : {}),
+    });
+    return thumbnailStatus(asObject(data) ?? {});
+  }
+
+  async thumbnailSprite(options: {
+    guid: string;
+    index: number;
+    generation: number;
+  }): Promise<Buffer> {
+    return this.transport.requestBytes(ServerEndpoints.thumbnailsSprite, {
+      query: {
+        guid: options.guid,
+        index: options.index,
+        generation: options.generation,
+      },
+    });
+  }
+
+  async getThumbnailScanConfig(): Promise<ThumbnailScanConfig> {
+    const data = await this.transport.get(ServerEndpoints.thumbnailScanConfig);
+    return thumbnailScanConfig(asObject(data) ?? {});
+  }
+
+  async saveThumbnailScanConfig(
+    request: ThumbnailScanConfigRequest,
+  ): Promise<ThumbnailScanConfig> {
+    const data = await this.transport.post(
+      ServerEndpoints.thumbnailScanConfig,
+      thumbnailScanConfigRequestJson(request),
+    );
+    return thumbnailScanConfig(asObject(data) ?? {});
+  }
+
+  async triggerThumbnailScan(options: { dirs?: string[] } = {}): Promise<ThumbnailScanConfig> {
+    const data = await this.transport.post(
+      ServerEndpoints.thumbnailScanTrigger,
+      options.dirs === undefined ? undefined : { dirs: options.dirs },
+    );
+    return thumbnailScanConfig(asObject(data) ?? {});
+  }
+
+  async thumbnailScanRun(id: number): Promise<ThumbnailScanConfig> {
+    const data = await this.transport.get(ServerEndpoints.thumbnailScanRun(id));
+    return thumbnailScanConfig(asObject(data) ?? {});
+  }
+
+  async thumbnailScanRunFailures(id: number): Promise<ThumbnailScanFailure[]> {
+    const data = await this.transport.get(
+      ServerEndpoints.thumbnailScanRunFailures(id),
+    );
+    return asObjectList(data).map(thumbnailScanFailure);
+  }
+
+  async previewThumbnailCron(
+    request: ThumbnailCronPreviewRequest,
+  ): Promise<CronPreview> {
+    const data = await this.transport.post(
+      ServerEndpoints.thumbnailScanCronPreview,
+      thumbnailCronPreviewRequestJson(request),
+    );
+    return cronPreview(asObject(data) ?? {});
   }
 }

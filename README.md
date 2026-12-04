@@ -136,20 +136,73 @@ await client.analysis.hardwareAcceleration();
 await client.analysis.getSmartSkipConfig(userGuid);
 await client.analysis.saveSmartSkipConfig({ userGuid, config });
 
+// 缩略图精截图
+await client.analysis.generateThumbnails({
+  guid: itemGuid,
+  filePath: mediaPath,
+});
+const status = await client.analysis.thumbnailStatus({
+  guid: itemGuid,
+  filePath: mediaPath,
+});
+const jpeg = await client.analysis.thumbnailSprite({
+  guid: itemGuid,
+  index: 0,
+  generation: status.generation,
+});
+
+// 缩略图定时扫描
+const scan = await client.analysis.getThumbnailScanConfig();
+const preview = await client.analysis.previewThumbnailCron({
+  cron: '0 0 3 * * ?',
+  count: 5,
+});
+await client.analysis.saveThumbnailScanConfig({
+  enabled: true,
+  cron: '0 0 3 * * ?',
+  dirs: ['/vol1/media'],
+});
+const running = await client.analysis.triggerThumbnailScan();
+const run = await client.analysis.thumbnailScanRun(running.lastRunId);
+const failures = await client.analysis.thumbnailScanRunFailures(
+  running.lastRunId,
+);
+
 // 弹幕（SSE）
 const danmaku = await client.danmu.getDanmaku(query);
+
+// 弹幕源配置
+const source = await client.danmu.getSourceConfig();
+await client.danmu.saveDandanRelay(source.dandan);
+await client.danmu.saveFallbackServer({
+  id: null,
+  name: 'backup',
+  url: 'https://danmu.example',
+  enabled: true,
+});
+await client.danmu.deleteFallbackServer(serverId);
+await client.danmu.saveDandanAccount(source.dandanAccount);
+await client.danmu.setDandanPreferred({ officialPreferred: true });
+const probe = await client.danmu.testDandanAccount(source.dandanAccount);
+
+// 服务端更新（SSE）；错误事件会抛错
+for await (const event of client.server.startUpdate({
+  downloadUrl,
+  hash: sha256,
+})) {
+  console.log(`${event.event}: ${event.data}`);
+}
 ```
 
 未包装的 `/api/**` 接口可以用通用请求，会自动带上 Fnauth / Fnwb 签名与响应解密：
 
 ```js
-const data = await client.server.request('/api/analysis/thumbnails/status', {
-  query: { guid: '...' },
-});
+const data = await client.server.request('/api/client/me');
 
-const sprite = await client.server.requestBytes('/api/analysis/thumbnails/sprite', {
-  query: { guid: '...', index: 0, generation: 1 },
-});
+const sprite = await client.server.requestBytes(
+  '/api/analysis/thumbnails/sprite',
+  { guid: '...', index: 0, generation: 1 },
+);
 ```
 
 ## Demo
@@ -160,7 +213,11 @@ const sprite = await client.server.requestBytes('/api/analysis/thumbnails/sprite
 ./example/run.sh release arm64 version ...
 ```
 
-可用命令：`version`、`activate`、`me`、`status`、`segments`、`hardware`、`request`。
+可用命令：`version`、`activate`、`me`、`status`、`segments`、`hardware`、
+`thumbnail-generate`、`thumbnail-status`、`thumbnail-sprite`、`scan-config`、`scan-save`、
+`scan-preview`、`scan-trigger`、`scan-run`、`scan-failures`、`danmu-config`、
+`danmu-dandan-save`、`danmu-fallback-save`、`danmu-fallback-delete`、`danmu-account-save`、
+`danmu-preferred`、`danmu-account-test`、`update`、`request`。
 不带参数运行可查看帮助。
 
 ## 测试
