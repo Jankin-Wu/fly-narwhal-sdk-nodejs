@@ -1,0 +1,15 @@
+# macOS / IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Node
+node_modules/
+dist/
+src/generated/build-info.ts
+npm-debug.log*
+
+# Per-build white-box selection
+native/*
+!native/.gitkeep

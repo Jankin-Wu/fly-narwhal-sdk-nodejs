@@ -1,0 +1,37 @@
+{
+  "name": "@flynarwhal/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FlyNarwhal (飞鲸影视) client SDK for Node.js",
+  "license": "AGPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jankin-Wu/fly-narwhal-sdk-nodejs.git"
+  },
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "files": [
+    "dist",
+    "native",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "prepare": "npm run build",
+    "build": "node scripts/prepare-native.mjs && tsc -p tsconfig.json",
+    "build:release": "node scripts/prepare-native.mjs --mode release && tsc -p tsconfig.json",
+    "build:dev": "node scripts/prepare-native.mjs --mode dev && tsc -p tsconfig.json",
+    "test": "npm run build:dev && node --test test/*.test.mjs",
+    "test:release": "npm run build:release && node --test test/*.test.mjs",
+    "prepack": "npm run build:release"
+  },
+  "optionalDependencies": {
+    "koffi": "^2.14.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

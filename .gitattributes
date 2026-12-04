@@ -1,0 +1,7 @@
+*.dylib binary
+*.so binary
+*.dll binary
+*.dmg binary
+*.deb binary
+*.rpm binary
+*.zip binary

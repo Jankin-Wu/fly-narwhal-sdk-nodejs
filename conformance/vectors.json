@@ -1,0 +1,47 @@
+{
+  "_comment": "Cross-language golden vectors. Both flutter/ and nodejs/ tests must match these byte for byte.",
+  "dataJsonMd5": {
+    "empty": "d41d8cd98f00b204e9800998ecf8427e",
+    "sortedQuery": {
+      "input": {
+        "year": 2026,
+        "title": "hello"
+      },
+      "md5": "bea65d55300ad20387d9fcf8b69d050a"
+    }
+  },
+  "fnk2": {
+    "code": "FNK2_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "secretHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "keyIdHex": "37f6f553f9e85803c404acc6dcf7542ef336d9ff6154faaa5240ac2d9e238f8e",
+    "signKeyHex": "21cde7c1a2ace9e0c92c0d769fbcb2c484f03412016769710d50e73fea58fb0e"
+  },
+  "fnauth": {
+    "method": "GET",
+    "url": "/api/config/version",
+    "ts": "1731000000000",
+    "nonce": "00112233445566778899aabbccddeeff",
+    "dataJsonMd5": "d41d8cd98f00b204e9800998ecf8427e",
+    "instanceId": "macos-arm64-fn-0123456789abcdef",
+    "message": "FNK2_GET_/api/config/version_1731000000000_00112233445566778899aabbccddeeff_d41d8cd98f00b204e9800998ecf8427e_macos-arm64-fn-0123456789abcdef",
+    "expectedHex": "db3f63eafb277b1784b3498357fb212e42c0b96964a706b67d7e673c448b040b"
+  },
+  "fnwbMessage": "FNWB2_GET_/api/danmu/get_1731000000000_00112233445566778899aabbccddeeff_bea65d55300ad20387d9fcf8b69d050a_macos-arm64-fn-0123456789abcdef_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "authx": {
+    "path": "/v/api/v1/search/list",
+    "query": {
+      "q": "hello world"
+    },
+    "nonce": "123456",
+    "timestamp": "1731000000000",
+    "dataJsonMd5": "e18f36a466782e71feb1ef075182d0ac",
+    "header": "nonce=123456&timestamp=1731000000000&sign=a8d882c4c069a6a4df12cfd7524a2de4",
+    "signx": "7b2054f8a1e346c57c42a35b0f8e9e28d408c451bad8359d3486665484dcd6dc"
+  },
+  "responseDecrypt": {
+    "code": "FNK2_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "keyxBase64Url": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",
+    "payloadBase64Url": "AgARIjNEVWZ3iJmqu5Vn1jNo5a-Lp_MYMmWHqNtJZ8hJJgmp",
+    "plaintext": "{\"a\":1}"
+  }
+}
