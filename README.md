@@ -1,9 +1,13 @@
 # @flynarwhal/sdk
 
-飞鲸影视（FlyNarwhal / trim.media）服务端 SDK，Node.js / TypeScript 版本。
+飞鲸影视（FlyNarwhal）服务端 SDK，Node.js / TypeScript 版本。
 
 仓库地址：<https://github.com/Jankin-Wu/fly-narwhal-sdk-nodejs>。仓库根目录就是包根目录，
 可以直接作为 git 依赖引用。
+
+本 SDK 只调用**用户自己的飞鲸影视服务端**的 `/api/**` 接口，不包含飞牛影视（fnOS）
+媒体接口，也不包含其 Authx / Signx 签名。所有请求使用 FNK2 授权码 + Fnauth 签名，
+release 模式额外携带由白盒程序生成的 Fnwb 构建证明。
 
 - 默认 **release** 编译；dev 必须显式指定。
 - release 需要白盒程序，仓库已内置 macOS / Windows / Linux × arm64 / x64 六个架构，
@@ -107,23 +111,15 @@ const { FlyNarwhalClient } = require('@flynarwhal/sdk');
 // import { FlyNarwhalClient } from '@flynarwhal/sdk';
 
 const client = await FlyNarwhalClient.create({
-  baseUrl: 'https://nas.local:5666', // 媒体 API 地址，运行时提供
-  authCode: 'FNK2_...',              // 授权码，运行时提供
+  serverBaseUrl: 'https://nas.local:5365', // 飞鲸服务端地址，运行时提供
+  authCode: 'FNK2_...',                    // 授权码，运行时提供
 });
 
 console.log(await client.server.getVersion());
 client.close();
 ```
 
-`/api/**` 与媒体 API 不在同一 origin 时，再传 `serverBaseUrl`：
-
-```js
-const client = await FlyNarwhalClient.create({
-  baseUrl: 'https://nas.local:5666',
-  serverBaseUrl: 'https://nas.local:5367',
-  authCode: process.env.FLY_AUTH_CODE,
-});
-```
+`serverBaseUrl` 指向飞鲸影视服务端本身（不是 NAS 的飞牛影视媒体端口）。
 
 ## 主要 API
 
@@ -133,51 +129,39 @@ await client.server.getVersion();
 await client.server.activate({ instanceLabel: 'my-app' });
 await client.server.me();
 
-// 媒体库
-await client.media.login({ username: 'user', password: 'secret' });
-await client.media.userInfo();
-const libraries = await client.media.mediaDbList();
-const items = await client.media.itemList({
-  ancestorGuid: libraries[0].guid,
-  pageSize: 20,
-});
-const playInfo = await client.media.playInfo({
-  itemGuid: items.list[0].guid,
-  mediaGuid: libraries[0].guid,
-});
-const streams = await client.media.streamList(items.list[0].guid);
-const link = await client.media.playVideo({
-  mediaGuid: streams.videoStreams[0].mediaGuid,
-  videoGuid: streams.videoStreams[0].guid,
-  videoEncoder: 'h264',
-  resolution: streams.videoStreams[0].resolutionType,
-  bitrate: streams.videoStreams[0].bps,
-  audioGuid: streams.audioStreams[0].guid,
-});
+// 智能分析
+await client.analysis.status({ type: 'SEASON', guid: seasonGuid });
+await client.analysis.segments(episodeGuid);
+await client.analysis.hardwareAcceleration();
+await client.analysis.getSmartSkipConfig(userGuid);
+await client.analysis.saveSmartSkipConfig({ userGuid, config });
+
+// 弹幕（SSE）
+const danmaku = await client.danmu.getDanmaku(query);
 ```
 
-未包装的接口可以用通用请求，会自动带上认证与响应处理：
+未包装的 `/api/**` 接口可以用通用请求，会自动带上 Fnauth / Fnwb 签名与响应解密：
 
 ```js
-const data = await client.media.request('/v/api/v1/media/db/list', {
-  method: 'POST',
-  body: { req: 'mediadb.list' },
+const data = await client.server.request('/api/analysis/thumbnails/status', {
+  query: { guid: '...' },
 });
-const bytes = await client.media.requestBytes('/v/api/v1/sys/img', {
-  url: '...',
+
+const sprite = await client.server.requestBytes('/api/analysis/thumbnails/sprite', {
+  query: { guid: '...', index: 0, generation: 1 },
 });
 ```
 
 ## Demo
 
 ```bash
-./example/run.sh version --base-url https://nas:5666 --auth-code FNK2_...
-./example/run.sh dev version --base-url https://nas:5666 --auth-code FNK2_...
-./example/run.sh release arm64 libraries --base-url https://nas:5666 --auth-code FNK2_...
+./example/run.sh version --server-base-url https://nas:5365 --auth-code FNK2_...
+./example/run.sh dev version ...
+./example/run.sh release arm64 version ...
 ```
 
-可用命令：`version`、`activate`、`me`、`login`、`userinfo`、`libraries`、`items`、
-`search`、`play-info`、`segments`、`request`。不带参数运行可查看帮助。
+可用命令：`version`、`activate`、`me`、`status`、`segments`、`hardware`、`request`。
+不带参数运行可查看帮助。
 
 ## 测试
 

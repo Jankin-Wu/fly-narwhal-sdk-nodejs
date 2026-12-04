@@ -9,9 +9,7 @@ import {
   buildFnwbMessage,
   decodeBase64UrlNoPadding,
   decryptResponseEnvelope,
-  generateAuthx,
   generateFnauth,
-  generateSignx,
   parseFnk2,
 } from '../dist/src/index.js';
 
@@ -64,25 +62,6 @@ test('FNWB2 canonical message matches the golden vector', () => {
         '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
     }),
     vectors.fnwbMessage,
-  );
-});
-
-test('Authx and Signx match the golden vectors', () => {
-  const generated = generateAuthx(vectors.authx.path, {
-    query: vectors.authx.query,
-    nonce: vectors.authx.nonce,
-    timestamp: vectors.authx.timestamp,
-  });
-  assert.equal(generated.header, vectors.authx.header);
-  assert.equal(generated.dataJsonMd5, vectors.authx.dataJsonMd5);
-  assert.equal(
-    generateSignx({
-      path: vectors.authx.path,
-      authx: generated,
-      authCode: vectors.fnk2.code,
-      query: vectors.authx.query,
-    }),
-    vectors.authx.signx,
   );
 });
 

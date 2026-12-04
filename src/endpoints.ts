@@ -12,32 +12,8 @@ export const ServerEndpoints = {
   thumbnailsGenerate: '/api/analysis/thumbnails/generate',
   thumbnailsStatus: '/api/analysis/thumbnails/status',
   thumbnailsSprite: '/api/analysis/thumbnails/sprite',
-  fnBaseUrl: '/api/config/fn-base-url',
   danmaku: '/api/danmu/get',
   thumbnailScanRun: (id: number) => `/api/analysis/thumbnails/scan/runs/${id}`,
   thumbnailScanRunFailures: (id: number) =>
     `/api/analysis/thumbnails/scan/runs/${id}/failures`,
-} as const;
-
-export const MediaEndpoints = {
-  login: '/v/api/v1/login',
-  logout: '/v/api/v1/user/logout',
-  userInfo: '/v/api/v1/user/info',
-  mediaDbList: '/v/api/v1/mediadb/list',
-  mediaDbSum: '/v/api/v1/mediadb/sum',
-  playList: '/v/api/v1/play/list',
-  playInfo: '/v/api/v1/play/info',
-  playPlay: '/v/api/v1/play/play',
-  playRecord: '/v/api/v1/play/record',
-  itemList: '/v/api/v1/item/list',
-  favoriteList: '/v/api/v1/favorite/list',
-  searchList: '/v/api/v1/search/list',
-  stream: '/v/api/v1/stream',
-  favorite: '/v/api/v1/item/favorite',
-  watched: '/v/api/v1/item/watched',
-  itemDetail: (guid: string) => `/v/api/v1/item/${guid}`,
-  streamList: (guid: string) => `/v/api/v1/stream/list/${guid}`,
-  seasonList: (guid: string) => `/v/api/v1/season/list/${guid}`,
-  episodeList: (guid: string) => `/v/api/v1/episode/list/${guid}`,
-  subtitleDownload: (guid: string) => `/v/api/v1/subtitle/dl/${guid}`,
 } as const;

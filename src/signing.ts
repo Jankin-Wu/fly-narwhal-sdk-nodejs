@@ -1,10 +1,6 @@
-import { randomInt } from 'node:crypto';
-import { DEFAULT_API_KEY, DEFAULT_API_SECRET } from './constants';
-import { hmacSha256Hex, md5Hex, randomHex, sha256Hex } from './crypto';
+import { hmacSha256Hex, md5Hex, randomHex } from './crypto';
 
 type QueryMap = Record<string, unknown>;
-
-
 
 export function buildDataJsonMd5(query?: QueryMap | null, bodyText?: string | null): string {
   if (bodyText !== undefined && bodyText !== null) {
@@ -79,65 +75,4 @@ export function buildFnwbMessage(options: {
     options.instanceId,
     options.fnauthSig,
   ].join('_');
-}
-
-export interface AuthxSignature {
-  header: string;
-  nonce: string;
-  timestamp: string;
-  dataJsonMd5: string;
-  sign: string;
-}
-
-export function generateAuthx(
-  path: string,
-  options: {
-    query?: QueryMap | null;
-    bodyText?: string | null;
-    apiKey?: string;
-    apiSecret?: string;
-    nonce?: string;
-    timestamp?: string;
-  } = {},
-): AuthxSignature {
-  const nonce = options.nonce ?? String(100000 + randomInt(900000));
-  const timestamp = options.timestamp ?? Date.now().toString();
-  const dataJsonMd5 = buildDataJsonMd5(options.query, options.bodyText);
-  const sign = md5Hex(
-    [
-      options.apiKey ?? DEFAULT_API_KEY,
-      path,
-      nonce,
-      timestamp,
-      dataJsonMd5,
-      options.apiSecret ?? DEFAULT_API_SECRET,
-    ].join('_'),
-  );
-  return {
-    header: `nonce=${nonce}&timestamp=${timestamp}&sign=${sign}`,
-    nonce,
-    timestamp,
-    dataJsonMd5,
-    sign,
-  };
-}
-
-export function generateSignx(options: {
-  path: string;
-  authx: AuthxSignature;
-  authCode: string;
-  query?: QueryMap | null;
-  bodyText?: string | null;
-}): string {
-  const dataJsonMd5 = buildDataJsonMd5(options.query, options.bodyText);
-  return sha256Hex(
-    [
-      options.authx.timestamp,
-      options.authx.nonce,
-      options.authx.sign,
-      dataJsonMd5,
-      options.path,
-      options.authCode,
-    ].join('_'),
-  );
 }

@@ -5,15 +5,10 @@ import type { WhiteboxSigner } from './whitebox';
 export type SdkMode = 'dev' | 'release';
 
 export interface SdkConfig {
-  /** NAS origin used by `/v/api/v1/**`, e.g. `https://192.168.31.73:5666`. */
-  baseUrl: string;
-  /** FlyNarwhal server origin; defaults to `baseUrl`. */
-  serverBaseUrl?: string;
-  /** Per-client FNK2 code, required for `/api/**`. */
+  /** FlyNarwhal server origin, e.g. `https://nas.local:5365`. */
+  serverBaseUrl: string;
+  /** Per-client FNK2 code, required for every request. */
   authCode?: string;
-  /** fnOS session token used by `/v/api/v1/**`. */
-  token?: string;
-  cookie?: string;
   instanceId?: string;
   /** Sent as `X-Client-Version` when provided. Leave unset for legacy behavior. */
   clientVersion?: string;
@@ -26,12 +21,9 @@ export interface SdkConfig {
   fetchImpl?: typeof fetch;
   userAgent?: string;
   receiveTimeoutMs?: number;
-  onLegacyAuthStatus?: (status: number | null) => void;
-  onLegacyAuthMode?: () => void;
 }
 
 export interface ResolvedSdkConfig extends SdkConfig {
-  baseUrl: string;
   serverBaseUrl: string;
   mode: SdkMode;
   userAgent: string;
@@ -41,7 +33,7 @@ export interface ResolvedSdkConfig extends SdkConfig {
 
 export function normalizeBaseUrl(value: string): string {
   let normalized = value.trim();
-  if (!normalized) throw new Error('baseUrl must not be empty');
+  if (!normalized) throw new Error('serverBaseUrl must not be empty');
   if (!/^https?:\/\//i.test(normalized)) normalized = `https://${normalized}`;
   while (normalized.endsWith('/')) normalized = normalized.slice(0, -1);
   return normalized;
@@ -54,8 +46,7 @@ export function resolveConfig(config: SdkConfig): ResolvedSdkConfig {
   }
   return {
     ...config,
-    baseUrl: normalizeBaseUrl(config.baseUrl),
-    serverBaseUrl: normalizeBaseUrl(config.serverBaseUrl ?? config.baseUrl),
+    serverBaseUrl: normalizeBaseUrl(config.serverBaseUrl),
     mode,
     userAgent: config.userAgent ?? DEFAULT_USER_AGENT,
     receiveTimeoutMs: config.receiveTimeoutMs ?? 30_000,

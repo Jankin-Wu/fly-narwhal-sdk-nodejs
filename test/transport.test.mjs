@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   FlyNarwhalClient,
+  FlyNarwhalError,
   Transport,
   UnsupportedAuthCodeError,
   WhiteboxUnavailableError,
@@ -36,7 +37,7 @@ function recordingFetch(calls) {
 test('dev requests sign with Fnauth but never send Fnwb', async () => {
   const calls = [];
   const client = await FlyNarwhalClient.create({
-    baseUrl: 'http://127.0.0.1:9',
+    serverBaseUrl: 'http://127.0.0.1:9',
     authCode: code,
     instanceId,
     mode: 'dev',
@@ -60,7 +61,7 @@ test('release requests carry Fnwb bound to the Fnauth values', async () => {
     },
   };
   const client = await FlyNarwhalClient.create({
-    baseUrl: 'http://127.0.0.1:9',
+    serverBaseUrl: 'http://127.0.0.1:9',
     authCode: code,
     instanceId,
     mode: 'release',
@@ -84,23 +85,20 @@ test('release requests carry Fnwb bound to the Fnauth values', async () => {
   ]);
 });
 
-test('media requests use Authx and never Fnauth/Fnwb', async () => {
+test('non-FlyNarwhal paths are rejected', async () => {
   const calls = [];
   const client = await FlyNarwhalClient.create({
-    baseUrl: 'http://127.0.0.1:9',
+    serverBaseUrl: 'http://127.0.0.1:9',
     authCode: code,
-    token: 'test-token',
     mode: 'dev',
     fetchImpl: recordingFetch(calls),
   });
-  await client.media.mediaDbList();
-  const headers = calls[0].init.headers;
-  assert.ok(headers.Authx);
-  assert.ok(headers.Signx);
-  assert.equal(headers.Authorization, 'test-token');
-  assert.equal(headers['x-trim-client'], 'web');
-  assert.equal(headers.Fnauth, undefined);
-  assert.equal(headers.Fnwb, undefined);
+  await assert.rejects(client.server.request('/v/api/v1/mediadb/list'), (error) => {
+    assert.ok(error instanceof FlyNarwhalError);
+    assert.match(error.message, /only FlyNarwhal \/api\/\*\* is supported/);
+    return true;
+  });
+  assert.equal(calls.length, 0);
 });
 
 test('encrypted JSON payloads are decoded before reaching models', async () => {
@@ -108,7 +106,7 @@ test('encrypted JSON payloads are decoded before reaching models', async () => {
   assert.ok(fnk2);
   const vector = vectors.responseDecrypt;
   const config = resolveConfig({
-    baseUrl: 'http://127.0.0.1:9',
+    serverBaseUrl: 'http://127.0.0.1:9',
     authCode: code,
     fetchImpl: async () =>
       new Response(
@@ -136,7 +134,7 @@ test('encrypted JSON payloads are decoded before reaching models', async () => {
 test('release mode fails when no white-box signer is available', async () => {
   await assert.rejects(
     FlyNarwhalClient.create({
-      baseUrl: 'http://127.0.0.1:9',
+      serverBaseUrl: 'http://127.0.0.1:9',
       authCode: code,
       mode: 'release',
       whiteboxPath: '/nonexistent/libfly_narwhal_wb.dylib',
@@ -148,7 +146,7 @@ test('release mode fails when no white-box signer is available', async () => {
 
 test('missing FNK2 code fails /api requests with code 4101', async () => {
   const client = await FlyNarwhalClient.create({
-    baseUrl: 'http://127.0.0.1:9',
+    serverBaseUrl: 'http://127.0.0.1:9',
     mode: 'dev',
     fetchImpl: recordingFetch([]),
   });
@@ -165,7 +163,7 @@ test('business errors map to typed exceptions', async () => {
       status: 200,
     });
   const client = await FlyNarwhalClient.create({
-    baseUrl: 'http://127.0.0.1:9',
+    serverBaseUrl: 'http://127.0.0.1:9',
     authCode: code,
     mode: 'dev',
     fetchImpl,

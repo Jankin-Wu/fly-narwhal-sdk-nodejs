@@ -27,17 +27,6 @@
     "expectedHex": "db3f63eafb277b1784b3498357fb212e42c0b96964a706b67d7e673c448b040b"
   },
   "fnwbMessage": "FNWB2_GET_/api/danmu/get_1731000000000_00112233445566778899aabbccddeeff_bea65d55300ad20387d9fcf8b69d050a_macos-arm64-fn-0123456789abcdef_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-  "authx": {
-    "path": "/v/api/v1/search/list",
-    "query": {
-      "q": "hello world"
-    },
-    "nonce": "123456",
-    "timestamp": "1731000000000",
-    "dataJsonMd5": "e18f36a466782e71feb1ef075182d0ac",
-    "header": "nonce=123456&timestamp=1731000000000&sign=a8d882c4c069a6a4df12cfd7524a2de4",
-    "signx": "7b2054f8a1e346c57c42a35b0f8e9e28d408c451bad8359d3486665484dcd6dc"
-  },
   "responseDecrypt": {
     "code": "FNK2_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
     "keyxBase64Url": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",

@@ -5,12 +5,7 @@ import {
 } from './crypto';
 import type { Fnk2Code } from './client-code';
 import type { ResolvedSdkConfig, SdkMode } from './config';
-import {
-  MEDIA_API_PREFIX,
-  SERVER_API_PREFIX,
-  TRIM_CLIENT,
-  TRIM_CLIENT_VERSION,
-} from './constants';
+import { SERVER_API_PREFIX } from './constants';
 import {
   AuthCodeError,
   BuildProofRequiredError,
@@ -28,7 +23,7 @@ import {
   isSuccessResult,
   smartAnalysisResult,
 } from './models';
-import { buildFnwbMessage, generateAuthx, generateFnauth, generateSignx } from './signing';
+import { buildFnwbMessage, generateFnauth } from './signing';
 import type { WhiteboxSigner } from './whitebox';
 
 export interface ApiResponse {
@@ -55,13 +50,12 @@ function parseDecryptedPayload(text: string): unknown {
   }
 }
 
+/** HTTP transport for the FlyNarwhal server's `/api/**` surface. */
 export class Transport {
   readonly config: ResolvedSdkConfig;
   readonly mode: SdkMode;
   readonly instanceId: string;
   readonly keyx: Buffer;
-  token: string;
-  cookie: string;
 
   private readonly code: Fnk2Code | null;
   private readonly signer: WhiteboxSigner | null;
@@ -73,8 +67,6 @@ export class Transport {
     instanceId: string;
     code: Fnk2Code | null;
     signer: WhiteboxSigner | null;
-    token?: string;
-    cookie?: string;
     keyx?: Buffer;
   }) {
     this.config = options.config;
@@ -82,8 +74,6 @@ export class Transport {
     this.instanceId = options.instanceId;
     this.code = options.code;
     this.signer = options.signer;
-    this.token = options.token ?? '';
-    this.cookie = options.cookie ?? '';
     this.keyx = options.keyx ?? randomBytesBuffer(32);
     this.fetchImpl = options.config.fetchImpl;
   }
@@ -196,7 +186,6 @@ export class Transport {
     }
 
     const headers = collectHeaders(response.headers);
-    this.noteAuthHeaders(headers);
     const bytes = Buffer.from(await response.arrayBuffer());
     if (!response.ok) {
       this.throwForStatus(response.status, bytes, path);
@@ -208,19 +197,7 @@ export class Transport {
       return { statusCode: response.status, code: 0, message: '', data: null, headers };
     }
     const decoded = this.decodeJson(bytes, path);
-    if (path.startsWith(SERVER_API_PREFIX)) {
-      return await this.decodeServerEnvelope(decoded, response.status, headers, path);
-    }
-    if (path.startsWith(MEDIA_API_PREFIX)) {
-      return this.decodeMediaEnvelope(decoded, response.status, headers, path);
-    }
-    return {
-      statusCode: response.status,
-      code: 0,
-      message: '',
-      data: decoded,
-      headers,
-    };
+    return await this.decodeServerEnvelope(decoded, response.status, headers, path);
   }
 
   private buildRequest(
@@ -235,15 +212,15 @@ export class Transport {
     if (!path.startsWith('/')) {
       throw new FlyNarwhalError('API path must start with "/"', { path });
     }
-    const isServerApi = path.startsWith(SERVER_API_PREFIX);
-    const isMediaApi = path.startsWith(MEDIA_API_PREFIX);
-    if (!isServerApi && !isMediaApi) {
-      throw new FlyNarwhalError(`unsupported API path: ${path}`, { path });
+    if (!path.startsWith(SERVER_API_PREFIX)) {
+      throw new FlyNarwhalError(
+        `unsupported API path (only FlyNarwhal /api/** is supported): ${path}`,
+        { path },
+      );
     }
 
     const bodyText = options.body === undefined ? null : JSON.stringify(options.body);
-    const base = isServerApi ? this.config.serverBaseUrl : this.config.baseUrl;
-    const url = new URL(`${base}${path}`);
+    const url = new URL(`${this.config.serverBaseUrl}${path}`);
     if (options.query) {
       for (const [key, value] of Object.entries(options.query)) {
         if (value === null || value === undefined) continue;
@@ -258,14 +235,10 @@ export class Transport {
     if (bodyText !== null) {
       headers['Content-Type'] = 'application/json; charset=utf-8';
     }
-    if (isServerApi) {
-      Object.assign(
-        headers,
-        this.serverHeaders(path, options.method ?? 'GET', options.query, bodyText),
-      );
-    } else {
-      Object.assign(headers, this.mediaHeaders(path, options.query, bodyText));
-    }
+    Object.assign(
+      headers,
+      this.serverHeaders(path, options.method ?? 'GET', options.query, bodyText),
+    );
 
     return {
       url: url.toString(),
@@ -317,34 +290,6 @@ export class Transport {
     if (this.config.clientVersion) {
       headers['X-Client-Version'] = this.config.clientVersion;
     }
-    if (this.token) headers.Authorization = this.token;
-    if (this.cookie) headers.Cookie = this.cookie;
-    return headers;
-  }
-
-  private mediaHeaders(
-    path: string,
-    query: QueryMap | undefined,
-    bodyText: string | null,
-  ): Record<string, string> {
-    const authx = generateAuthx(path, { query, bodyText });
-    const headers: Record<string, string> = {
-      Authx: authx.header,
-      'x-trim-client': TRIM_CLIENT,
-      'x-trim-client-version': TRIM_CLIENT_VERSION,
-    };
-    const authCode = (this.config.authCode ?? '').trim();
-    if (authCode) {
-      headers.Signx = generateSignx({
-        path,
-        authx,
-        authCode,
-        query,
-        bodyText,
-      });
-    }
-    if (this.token) headers.Authorization = this.token;
-    if (this.cookie) headers.Cookie = this.cookie;
     return headers;
   }
 
@@ -382,30 +327,6 @@ export class Transport {
     };
   }
 
-  private decodeMediaEnvelope(
-    decoded: unknown,
-    status: number,
-    headers: Record<string, string>,
-    path: string,
-  ): ApiResponse {
-    const json = asObject(decoded);
-    if (!json) {
-      return { statusCode: status, code: 0, message: '', data: decoded, headers };
-    }
-    const code = asInt(json.code);
-    const message = asString(json.msg);
-    if (code !== 0) {
-      this.throwForCode(code, message, path);
-    }
-    return {
-      statusCode: status,
-      code,
-      message,
-      data: json.data ?? null,
-      headers,
-    };
-  }
-
   private decodeJson(bytes: Buffer, path: string): unknown {
     try {
       return JSON.parse(bytes.toString('utf8'));
@@ -436,17 +357,6 @@ export class Transport {
     if (code === 4108) throw new BuildProofRequiredError(resolved, path);
     if (code === 4109) throw new LegacyAuthDisabledError(resolved, path);
     throw new FlyNarwhalError(resolved, { code, path });
-  }
-
-  private noteAuthHeaders(headers: Record<string, string>): void {
-    if (headers['x-fn-auth-mode'] === 'legacy') {
-      this.config.onLegacyAuthMode?.();
-    }
-    const status = headers['x-fn-auth-status'];
-    if (status !== undefined) {
-      const parsed = Number.parseInt(status, 10);
-      this.config.onLegacyAuthStatus?.(Number.isNaN(parsed) ? null : parsed);
-    }
   }
 
   private networkError(error: unknown, path: string): ServerUnreachableError {
