@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "FlyNarwhal (飞鲸影视) client SDK for Node.js",
-  "license": "AGPL-3.0",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Jankin-Wu/fly-narwhal-sdk-nodejs.git"

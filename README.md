@@ -194,4 +194,4 @@ npm run test:release  # release：使用本机白盒程序跑同一套测试
 
 ## License
 
-AGPL-3.0
+MIT
