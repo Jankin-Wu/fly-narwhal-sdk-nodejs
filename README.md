@@ -197,6 +197,39 @@ const sprite = await client.server.requestBytes(
 );
 ```
 
+## cron 表达式校验
+
+缩略图定时任务的 cron 表达式可在本地校验，无需请求服务端。规则为 Quartz 方言：6 个字段（秒 分 时 日 月 周）或 7 个字段（末尾加年），日与周必须恰好一个写 `?`。
+
+```js
+import {
+  CronExpression,
+  CronFormatError,
+  checkCronExpression,
+} from '@flynarwhal/sdk';
+
+// 只判断合法性
+if (CronExpression.isValid('0 0 3 * * ?')) {
+  // ...
+}
+
+// 拿到解析结果与错误原因（不抛异常）
+const result = checkCronExpression('0 0/30 * * * ?');
+console.log(result.valid);       // true
+console.log(result.description); // 每 30 分钟（常见形状有中文摘要，否则为 null）
+
+// 需要异常时
+try {
+  CronExpression.parse('0 61 * * * ?');
+} catch (error) {
+  if (error instanceof CronFormatError) {
+    console.log(error.message); // invalid minute field "61"
+  }
+}
+```
+
+校验只判断表达式是否合法；需要「接下来几次执行时间」时调用 `client.analysis.previewThumbnailCron(...)` 由服务端计算。
+
 ## Demo
 
 ```bash

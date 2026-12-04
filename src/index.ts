@@ -16,6 +16,7 @@ export * from './client';
 export * from './client-code';
 export * from './config';
 export * from './constants';
+export * from './cron';
 export * from './crypto';
 export * from './endpoints';
 export * from './errors';

@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url';
 import {
   buildDataJsonMd5,
   buildFnwbMessage,
+  checkCronExpression,
+  CronExpression,
+  CronFormatError,
   decodeBase64UrlNoPadding,
   decryptResponseEnvelope,
   generateFnauth,
@@ -63,6 +66,27 @@ test('FNWB2 canonical message matches the golden vector', () => {
     }),
     vectors.fnwbMessage,
   );
+});
+
+test('cron validation matches the cross-language golden vectors', () => {
+  for (const c of vectors.cron.cases) {
+    assert.equal(
+      CronExpression.isValid(c.expression),
+      c.valid,
+      `valid mismatch for "${c.expression}"`,
+    );
+    if (c.valid) {
+      const parsed = CronExpression.parse(c.expression);
+      assert.equal(parsed.fields.length, c.fields);
+      assert.equal(parsed.describe(), c.description,
+        `description mismatch for "${c.expression}"`);
+    } else {
+      assert.throws(() => CronExpression.parse(c.expression), CronFormatError);
+      const check = checkCronExpression(c.expression);
+      assert.equal(check.valid, false);
+      assert.equal(check.reason, c.reason, `reason for "${c.expression}"`);
+    }
+  }
 });
 
 test('v2 response envelope decrypts to the golden plaintext', () => {

@@ -32,5 +32,173 @@
     "keyxBase64Url": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",
     "payloadBase64Url": "AgARIjNEVWZ3iJmqu5Vn1jNo5a-Lp_MYMmWHqNtJZ8hJJgmp",
     "plaintext": "{\"a\":1}"
+  },
+  "cron": {
+    "_comment": "Quartz cron validation vectors. Both SDKs must agree on valid/reason/description.",
+    "cases": [
+      {
+        "expression": "0 0 3 * * ?",
+        "valid": true,
+        "description": "每天 03:00",
+        "fields": 6
+      },
+      {
+        "expression": "0 0 0 1 1 ? 2027",
+        "valid": true,
+        "description": null,
+        "fields": 7
+      },
+      {
+        "expression": "0 0/30 9-17 * * ?",
+        "valid": true,
+        "description": null,
+        "fields": 6
+      },
+      {
+        "expression": "0 0 0 L * ?",
+        "valid": true,
+        "description": null,
+        "fields": 6
+      },
+      {
+        "expression": "0 0 0 15W * ?",
+        "valid": true,
+        "description": null,
+        "fields": 6
+      },
+      {
+        "expression": "0 0 0 ? * 2#1",
+        "valid": true,
+        "description": null,
+        "fields": 6
+      },
+      {
+        "expression": "0/5 * * * * ?",
+        "valid": true,
+        "description": "每 5 秒",
+        "fields": 6
+      },
+      {
+        "expression": "0 0/2 * * * ?",
+        "valid": true,
+        "description": "每 2 分钟",
+        "fields": 6
+      },
+      {
+        "expression": "0 0 0 ? * 6L",
+        "valid": true,
+        "description": null,
+        "fields": 6
+      },
+      {
+        "expression": "*/5 * * * * ?",
+        "valid": true,
+        "description": null,
+        "fields": 6
+      },
+      {
+        "expression": "0 0/15 * * * ?",
+        "valid": true,
+        "description": "每 15 分钟",
+        "fields": 6
+      },
+      {
+        "expression": "0 0 */2 * * ?",
+        "valid": true,
+        "description": null,
+        "fields": 6
+      },
+      {
+        "expression": "0 30 8 * * ?",
+        "valid": true,
+        "description": "每天 08:30",
+        "fields": 6
+      },
+      {
+        "expression": "0 0 18 ? * 2",
+        "valid": true,
+        "description": "每周周一 18:00",
+        "fields": 6
+      },
+      {
+        "expression": "0 0 9 1 * ?",
+        "valid": true,
+        "description": "每月 1 号 09:00",
+        "fields": 6
+      },
+      {
+        "expression": "0 0 9 1,15 * ?",
+        "valid": true,
+        "description": "每月 1、15 号 09:00",
+        "fields": 6
+      },
+      {
+        "expression": "0 0 3 * * ? 2027",
+        "valid": true,
+        "description": "每天 03:00",
+        "fields": 7
+      },
+      {
+        "expression": "0 61 * * * ?",
+        "valid": false,
+        "reason": "invalid minute field \"61\""
+      },
+      {
+        "expression": "0 0 3 * * *",
+        "valid": false,
+        "reason": "exactly one of day-of-month and day-of-week must be \"?\""
+      },
+      {
+        "expression": "0 0 3 ? * ?",
+        "valid": false,
+        "reason": "exactly one of day-of-month and day-of-week must be \"?\""
+      },
+      {
+        "expression": "0 0 3 * * ? 1999",
+        "valid": false,
+        "reason": "invalid year field \"1999\""
+      },
+      {
+        "expression": "0 0 0 ? * 0",
+        "valid": false,
+        "reason": "invalid day-of-week field \"0\""
+      },
+      {
+        "expression": "0 0 0 ? * 2#6",
+        "valid": false,
+        "reason": "invalid day-of-week field \"2#6\""
+      },
+      {
+        "expression": "0 0 0 ? * 1,8",
+        "valid": false,
+        "reason": "invalid day-of-week field \"1,8\""
+      },
+      {
+        "expression": "0 0 3 * * ? junk",
+        "valid": false,
+        "reason": "invalid year field \"junk\""
+      },
+      {
+        "expression": "not a cron",
+        "valid": false,
+        "reason": "expected 6 or 7 fields, found 3"
+      },
+      {
+        "expression": "0 0",
+        "valid": false,
+        "reason": "expected 6 or 7 fields, found 2"
+      },
+      {
+        "expression": "0 0 0 * *",
+        "valid": false,
+        "reason": "expected 6 or 7 fields, found 5"
+      },
+      {
+        "expression": "0 0 0/2 * * ?",
+        "valid": true,
+        "description": "每 2 小时",
+        "fields": 6
+      }
+    ]
   }
 }
