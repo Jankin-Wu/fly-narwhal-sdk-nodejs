@@ -14,6 +14,7 @@ import {
   decryptResponseEnvelope,
   generateFnauth,
   parseFnk2,
+  thumbnailFrameAt,
 } from '../dist/src/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -86,6 +87,42 @@ test('cron validation matches the cross-language golden vectors', () => {
       assert.equal(check.valid, false);
       assert.equal(check.reason, c.reason, `reason for "${c.expression}"`);
     }
+  }
+});
+
+test('thumbnail frame mapping matches the cross-language golden vectors', () => {
+  for (const c of vectors.thumbnailFrame) {
+    const status = {
+      guid: 'vector',
+      status: 'COMPLETED',
+      stale: c.stale === true,
+      intervalMs: c.intervalMs,
+      thumbWidth: c.thumbWidth,
+      thumbHeight: c.thumbHeight,
+      tileCols: c.tileCols,
+      tileRows: c.tileRows,
+      sheetCount: c.sheetCount,
+      durationMs: c.durationMs,
+      generation: c.generation,
+      error: null,
+      errorCode: null,
+      raw: {},
+    };
+    const frame = thumbnailFrameAt(status, c.timestampMs);
+    const reason = `frame mapping mismatch for ${c.name}`;
+    if (c.frameIdx === null) {
+      assert.equal(frame, null, reason);
+      continue;
+    }
+    assert.ok(frame, reason);
+    assert.equal(frame.frameIndex, c.frameIdx, reason);
+    assert.equal(frame.sheetIndex, c.sheet, reason);
+    assert.equal(frame.col, c.col, reason);
+    assert.equal(frame.row, c.row, reason);
+    assert.equal(frame.x, c.x, reason);
+    assert.equal(frame.y, c.y, reason);
+    assert.equal(frame.width, c.w, reason);
+    assert.equal(frame.height, c.h, reason);
   }
 });
 

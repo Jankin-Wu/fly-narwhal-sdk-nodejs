@@ -5,6 +5,7 @@ import { parseFnk2, type Fnk2Code } from './client-code';
 import { resolveConfig, type ResolvedSdkConfig, type SdkConfig, type SdkMode } from './config';
 import { generateInstanceId, resolveHostEnvironment } from './instance-id';
 import { Transport } from './transport';
+import { ThumbnailPreviewService } from './thumbnail-preview';
 import { loadWhiteboxSigner, type WhiteboxSigner } from './whitebox';
 
 /**
@@ -23,6 +24,7 @@ export class FlyNarwhalClient {
   readonly danmu: DanmuApi;
 
   private readonly transport: Transport;
+  private thumbnailPreviewService?: ThumbnailPreviewService;
 
   private constructor(options: {
     config: ResolvedSdkConfig;
@@ -39,8 +41,17 @@ export class FlyNarwhalClient {
     this.danmu = new DanmuApi(this.transport);
   }
 
+  /** Ready-to-use timestamp thumbnails. Created on first access. */
+  get thumbnailPreview(): ThumbnailPreviewService {
+    this.thumbnailPreviewService ??= new ThumbnailPreviewService(this.analysis);
+    return this.thumbnailPreviewService;
+  }
+
   /** Present for parity with the Dart SDK; fetch keeps no client handle. */
-  close(): void {}
+  close(): void {
+    this.thumbnailPreviewService?.dispose();
+    this.thumbnailPreviewService = undefined;
+  }
 
   static async create(config: SdkConfig): Promise<FlyNarwhalClient> {
     const resolved = resolveConfig(config);

@@ -23,5 +23,6 @@ export * from './errors';
 export * from './instance-id';
 export * from './models';
 export * from './signing';
+export * from './thumbnail-preview';
 export * from './transport';
 export * from './whitebox';
