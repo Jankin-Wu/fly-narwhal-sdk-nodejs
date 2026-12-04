@@ -186,6 +186,91 @@ await client.danmu.setDandanPreferred({ officialPreferred: true });
 const probe = await client.danmu.testDandanAccount(source.dandanAccount);
 ```
 
+## 错误分类
+
+`classifyFlyNarwhalError` 把异常映射为稳定的类别，不包含任何本地化文案：
+
+```js
+import { classifyFlyNarwhalError } from '@flynarwhal/sdk';
+
+const info = classifyFlyNarwhalError(error, {
+  unsupportedPaths: ['/api/analysis/thumbnails/scan/config'],
+});
+switch (info.kind) {
+  case 'network':
+    // 可直接重试
+    break;
+  case 'clientVersion':
+    // 提示升级；info.message 是服务端原文
+    break;
+  case 'unsupportedFeature':
+    // 旧服务端没有这个功能，降级隐藏入口
+    break;
+}
+if (info.retryable) {
+  // network / 5xx
+}
+```
+
+`kind` 取值为 `config`、`network`、`authCode`、`clientVersion`、`buildProof`、`legacyAuthDisabled`、`unsupportedFeature`、`http`、`business`、`unknown`。网络错误与 5xx 的 `retryable` 为 true，其余为 false。`unsupportedPaths` 只有在 404 且路径精确匹配时才判为 `unsupportedFeature`。
+
+## 弹幕选集与归一化
+
+`/api/danmu/get` 可能按集号、`default` 或旧版 `0`/`1` 返回。`selectDanmaku` 按播放器的规则选出当前集并做过滤排序：
+
+```js
+import { selectDanmaku } from '@flynarwhal/sdk';
+
+const payload = await client.danmu.getDanmaku(query);
+const selection = selectDanmaku(payload, {
+  episodeNumber,                    // 电影传 0
+  allowLegacyKeyFallback: true,     // 兼容 2.0.0 之前的服务端
+});
+// selection.key / selection.usedLegacyFallback
+// selection.items 已过滤空文本、非法时间并稳定排序
+```
+
+非零集号只接受该数字 key，找不到就返回空，不会回退到别的集。整部作品优先 `default`；仅在 `allowLegacyKeyFallback` 为 true 时才回退 `0`/`1` 或单条目 key。
+
+## 分析任务监听
+
+`AnalysisWatcher` 负责轮询状态、处理终止态，并在剧集完成时自动取分段：
+
+```js
+import { AnalysisWatcher } from '@flynarwhal/sdk';
+
+const watcher = new AnalysisWatcher(client.analysis);
+
+const snapshot = await watcher.waitForCompletion({
+  type: 'episode',
+  guid: episodeGuid,
+  pollIntervalMs: 10_000,
+  startupGracePolls: 6,
+});
+if (snapshot.error) {
+  // FAILED 或不可重试错误
+}
+const segments = snapshot.segments;
+
+// 或逐次消费轮询结果，AbortSignal 可立即停止
+const controller = new AbortController();
+for await (const update of watcher.watch({
+  type: 'season',
+  guid: seasonGuid,
+  signal: controller.signal,
+})) {
+  if (update.isTerminal) break;
+}
+
+// 提交前探测服务端最低客户端版本
+const gate = await watcher.checkClientVersion();
+if (!gate.ok) {
+  // gate.message 是服务端原文
+}
+```
+
+默认每 10 秒轮询；`loadSegmentsOnSuccess` 默认为 true，但只有 `type: 'episode'` 会请求 `/api/analysis/segments`，季状态没有单集 guid。网络错误和请求超时会自动重试，其他错误以终止快照返回。触发 `AbortSignal` 后会停止后续轮询。`startupGracePolls` 用于提交后服务端尚未进入运行态的宽限轮询。
+
 ## 缩略图预览
 
 `client.thumbnailPreview` 内置生成触发、轮询、时间戳定位、sprite 拉取与裁剪、磁盘和内存缓存，调用方只需给出 media guid、文件路径和时间戳：

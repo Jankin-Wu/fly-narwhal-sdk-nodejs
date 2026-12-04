@@ -14,6 +14,7 @@ import {
   decryptResponseEnvelope,
   generateFnauth,
   parseFnk2,
+  selectDanmaku,
   thumbnailFrameAt,
 } from '../dist/src/index.js';
 
@@ -123,6 +124,32 @@ test('thumbnail frame mapping matches the cross-language golden vectors', () => 
     assert.equal(frame.y, c.y, reason);
     assert.equal(frame.width, c.w, reason);
     assert.equal(frame.height, c.h, reason);
+  }
+});
+
+test('danmaku selection matches the cross-language golden vectors', () => {
+  for (const c of vectors.danmakuSelection) {
+    const selection = selectDanmaku(c.payload, {
+      episodeNumber: c.episodeNumber,
+      allowLegacyKeyFallback: c.allowLegacyKeyFallback,
+    });
+    const reason = `danmaku selection mismatch for ${c.name}`;
+    assert.equal(selection.key, c.expected.key, reason);
+    assert.equal(
+      selection.usedLegacyFallback,
+      c.expected.usedLegacyFallback,
+      reason,
+    );
+    assert.deepEqual(
+      selection.items.map((danmaku) => danmaku.text),
+      c.expected.items.map((item) => item.text),
+      reason,
+    );
+    assert.deepEqual(
+      selection.items.map((danmaku) => danmaku.time),
+      c.expected.items.map((item) => item.time),
+      reason,
+    );
   }
 });
 

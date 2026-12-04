@@ -1,4 +1,5 @@
 import { ServerEndpoints } from '../endpoints';
+import type { AnalysisWatcherSource } from '../analysis-watcher';
 import {
   AnalyzeRequest,
   AnalysisStatus,
@@ -30,7 +31,7 @@ import {
 } from '../models';
 import type { Transport } from '../transport';
 
-export class AnalysisApi {
+export class AnalysisApi implements AnalysisWatcherSource {
   constructor(private readonly transport: Transport) {}
 
   async analyze(request: AnalyzeRequest): Promise<string> {

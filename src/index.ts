@@ -9,6 +9,7 @@
  * console.log(await client.server.getVersion());
  * ```
  */
+export * from './analysis-watcher';
 export * from './apis/analysis-api';
 export * from './apis/danmu-api';
 export * from './apis/server-api';
@@ -18,7 +19,9 @@ export * from './config';
 export * from './constants';
 export * from './cron';
 export * from './crypto';
+export * from './danmaku-selection';
 export * from './endpoints';
+export * from './error-classifier';
 export * from './errors';
 export * from './instance-id';
 export * from './models';

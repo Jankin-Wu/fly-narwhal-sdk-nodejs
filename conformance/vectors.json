@@ -523,5 +523,361 @@
       "w": null,
       "h": null
     }
+  ],
+  "danmakuSelection": [
+    {
+      "name": "episode-key-exact",
+      "payload": {
+        "1": [
+          {
+            "text": "one",
+            "time": 1,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          }
+        ],
+        "2": [
+          {
+            "text": "two-b",
+            "time": 2,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          },
+          {
+            "text": "two-a",
+            "time": 1,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          }
+        ]
+      },
+      "episodeNumber": 2,
+      "allowLegacyKeyFallback": false,
+      "expected": {
+        "key": "2",
+        "usedLegacyFallback": false,
+        "items": [
+          {
+            "text": "two-a",
+            "time": 1
+          },
+          {
+            "text": "two-b",
+            "time": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "episode-missing-no-fallback",
+      "payload": {
+        "1": [
+          {
+            "text": "one",
+            "time": 1,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          }
+        ]
+      },
+      "episodeNumber": 2,
+      "allowLegacyKeyFallback": false,
+      "expected": {
+        "key": null,
+        "usedLegacyFallback": false,
+        "items": []
+      }
+    },
+    {
+      "name": "episode-key-empty",
+      "payload": {
+        "2": []
+      },
+      "episodeNumber": 2,
+      "allowLegacyKeyFallback": false,
+      "expected": {
+        "key": "2",
+        "usedLegacyFallback": false,
+        "items": []
+      }
+    },
+    {
+      "name": "whole-work-default",
+      "payload": {
+        "default": [
+          {
+            "text": "whole",
+            "time": 3,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          }
+        ],
+        "0": [
+          {
+            "text": "legacy",
+            "time": 4,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          }
+        ]
+      },
+      "episodeNumber": 0,
+      "allowLegacyKeyFallback": false,
+      "expected": {
+        "key": "default",
+        "usedLegacyFallback": false,
+        "items": [
+          {
+            "text": "whole",
+            "time": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "whole-work-empty-default-wins",
+      "payload": {
+        "default": [],
+        "0": [
+          {
+            "text": "legacy",
+            "time": 4,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          }
+        ]
+      },
+      "episodeNumber": 0,
+      "allowLegacyKeyFallback": true,
+      "expected": {
+        "key": "default",
+        "usedLegacyFallback": false,
+        "items": []
+      }
+    },
+    {
+      "name": "legacy-zero-enabled",
+      "payload": {
+        "0": [
+          {
+            "text": "legacy-zero",
+            "time": 5,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          }
+        ]
+      },
+      "episodeNumber": 0,
+      "allowLegacyKeyFallback": true,
+      "expected": {
+        "key": "0",
+        "usedLegacyFallback": true,
+        "items": [
+          {
+            "text": "legacy-zero",
+            "time": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "legacy-zero-disabled",
+      "payload": {
+        "0": [
+          {
+            "text": "legacy-zero",
+            "time": 5,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          }
+        ]
+      },
+      "episodeNumber": 0,
+      "allowLegacyKeyFallback": false,
+      "expected": {
+        "key": null,
+        "usedLegacyFallback": false,
+        "items": []
+      }
+    },
+    {
+      "name": "legacy-one-enabled",
+      "payload": {
+        "1": [
+          {
+            "text": "legacy-one",
+            "time": 6,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          }
+        ]
+      },
+      "episodeNumber": 0,
+      "allowLegacyKeyFallback": true,
+      "expected": {
+        "key": "1",
+        "usedLegacyFallback": true,
+        "items": [
+          {
+            "text": "legacy-one",
+            "time": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "legacy-empty-zero-single-entry",
+      "payload": {
+        "0": []
+      },
+      "episodeNumber": 0,
+      "allowLegacyKeyFallback": true,
+      "expected": {
+        "key": "0",
+        "usedLegacyFallback": true,
+        "items": []
+      }
+    },
+    {
+      "name": "single-entry-title-enabled",
+      "payload": {
+        "Some Show": [
+          {
+            "text": "title-keyed",
+            "time": 7,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          }
+        ]
+      },
+      "episodeNumber": 0,
+      "allowLegacyKeyFallback": true,
+      "expected": {
+        "key": "Some Show",
+        "usedLegacyFallback": true,
+        "items": [
+          {
+            "text": "title-keyed",
+            "time": 7
+          }
+        ]
+      }
+    },
+    {
+      "name": "single-entry-title-disabled",
+      "payload": {
+        "Some Show": [
+          {
+            "text": "title-keyed",
+            "time": 7,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          }
+        ]
+      },
+      "episodeNumber": 0,
+      "allowLegacyKeyFallback": false,
+      "expected": {
+        "key": null,
+        "usedLegacyFallback": false,
+        "items": []
+      }
+    },
+    {
+      "name": "filter-and-stable-sort",
+      "payload": {
+        "3": [
+          {
+            "text": "   ",
+            "time": 5,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          },
+          {
+            "text": "late",
+            "time": 9,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          },
+          {
+            "text": "early",
+            "time": 1,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          },
+          {
+            "text": "negative",
+            "time": -1,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          },
+          {
+            "text": "tie-first",
+            "time": 2,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          },
+          {
+            "text": "tie-second",
+            "time": 2,
+            "color": "#FFFFFF",
+            "border": false,
+            "mode": 1
+          }
+        ]
+      },
+      "episodeNumber": 3,
+      "allowLegacyKeyFallback": false,
+      "expected": {
+        "key": "3",
+        "usedLegacyFallback": false,
+        "items": [
+          {
+            "text": "early",
+            "time": 1
+          },
+          {
+            "text": "tie-first",
+            "time": 2
+          },
+          {
+            "text": "tie-second",
+            "time": 2
+          },
+          {
+            "text": "late",
+            "time": 9
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty-payload",
+      "payload": {},
+      "episodeNumber": 0,
+      "allowLegacyKeyFallback": true,
+      "expected": {
+        "key": null,
+        "usedLegacyFallback": false,
+        "items": []
+      }
+    }
   ]
 }
