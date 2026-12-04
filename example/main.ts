@@ -36,9 +36,6 @@ const { values, positionals } = parseArgs({
     'app-id': { type: 'string' },
     'app-secret': { type: 'string' },
     'official-preferred': { type: 'string' },
-    'download-url': { type: 'string' },
-    hash: { type: 'string' },
-    'proxy-url': { type: 'string' },
     method: { type: 'string' },
     query: { type: 'string' },
     body: { type: 'string' },
@@ -135,9 +132,6 @@ Danmu source config:
                      [--enabled true] [--priority 0]
   danmu-preferred --official-preferred true
   danmu-account-test [--app-id <id>] [--app-secret <secret>]
-
-Server update (SSE):
-  update --download-url <url> [--hash <sha256>] [--proxy-url <url>]
 
 Other:
   request --path <path> [--method GET] [--query <json>] [--body <json>]
@@ -309,24 +303,6 @@ async function main(): Promise<void> {
         }),
       );
       break;
-    case 'update': {
-      if (!values['download-url']) {
-        throw new Error('update requires --download-url');
-      }
-      try {
-        for await (const event of client.server.startUpdate({
-          downloadUrl: values['download-url'],
-          hash: values.hash,
-          proxyUrl: values['proxy-url'],
-        })) {
-          print({ event: event.event, data: event.data, isStarted: event.isStarted });
-        }
-      } catch (error) {
-        print({ error: (error as Error).message });
-        process.exitCode = 1;
-      }
-      break;
-    }
     case 'request':
       if (!values.path) throw new Error('request requires --path');
       print(

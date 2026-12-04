@@ -2,7 +2,6 @@ export const ServerEndpoints = {
   version: '/api/config/version',
   clientActivate: '/api/client/activate',
   clientMe: '/api/client/me',
-  updateStart: '/api/config/update/start',
   analyze: '/api/analysis/analyze',
   seasonStatus: '/api/analysis/season/status',
   analysisStatus: '/api/analysis/status',

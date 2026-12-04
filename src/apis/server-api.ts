@@ -1,19 +1,10 @@
 import { ServerEndpoints } from '../endpoints';
-import { FlyNarwhalError } from '../errors';
 import {
   ClientCodeInfo,
   asObject,
   clientCodeInfo,
 } from '../models';
 import type { Transport } from '../transport';
-
-/** One progress event of the server self-update SSE stream. */
-export interface ServerUpdateEvent {
-  /** `update_status` while working, `update_start` as the final event. */
-  event: string;
-  data: string;
-  isStarted: boolean;
-}
 
 /** FlyNarwhal `/api/**` surface: version, authorization code, generic access. */
 export class ServerApi {
@@ -43,40 +34,6 @@ export class ServerApi {
   async me(): Promise<ClientCodeInfo> {
     const data = await this.transport.get(ServerEndpoints.clientMe);
     return clientCodeInfo(asObject(data) ?? {});
-  }
-
-  /**
-   * Starts a server update and yields its progress events. The server restarts
-   * at the end, so the stream completes after the final `update_start` event.
-   * An SSE `error` event is thrown as a FlyNarwhalError.
-   */
-  async *startUpdate(options: {
-    downloadUrl: string;
-    hash?: string;
-    proxyUrl?: string;
-  }): AsyncGenerator<ServerUpdateEvent> {
-    const events = this.transport.openSse(ServerEndpoints.updateStart, {
-      method: 'POST',
-      body: {
-        downloadUrl: options.downloadUrl,
-        ...(options.hash ? { hash: options.hash } : {}),
-        ...(options.proxyUrl ? { proxyUrl: options.proxyUrl } : {}),
-      },
-    });
-    for await (const event of events) {
-      if (event.event === 'error') {
-        throw new FlyNarwhalError(event.data, {
-          path: ServerEndpoints.updateStart,
-        });
-      }
-      if (event.event === 'update_status' || event.event === 'update_start') {
-        yield {
-          event: event.event,
-          data: event.data,
-          isStarted: event.event === 'update_start',
-        };
-      }
-    }
   }
 
   request(

@@ -184,14 +184,6 @@ await client.danmu.deleteFallbackServer(serverId);
 await client.danmu.saveDandanAccount(source.dandanAccount);
 await client.danmu.setDandanPreferred({ officialPreferred: true });
 const probe = await client.danmu.testDandanAccount(source.dandanAccount);
-
-// 服务端更新（SSE）；错误事件会抛错
-for await (const event of client.server.startUpdate({
-  downloadUrl,
-  hash: sha256,
-})) {
-  console.log(`${event.event}: ${event.data}`);
-}
 ```
 
 未包装的 `/api/**` 接口可以用通用请求，会自动带上 Fnauth / Fnwb 签名与响应解密：
@@ -217,7 +209,7 @@ const sprite = await client.server.requestBytes(
 `thumbnail-generate`、`thumbnail-status`、`thumbnail-sprite`、`scan-config`、`scan-save`、
 `scan-preview`、`scan-trigger`、`scan-run`、`scan-failures`、`danmu-config`、
 `danmu-dandan-save`、`danmu-fallback-save`、`danmu-fallback-delete`、`danmu-account-save`、
-`danmu-preferred`、`danmu-account-test`、`update`、`request`。
+`danmu-preferred`、`danmu-account-test`、`request`。
 不带参数运行可查看帮助。
 
 ## 测试

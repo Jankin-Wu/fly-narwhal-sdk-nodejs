@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 
 import {
   FlyNarwhalClient,
-  FlyNarwhalError,
   ServerEndpoints,
 } from '../dist/src/index.js';
 
@@ -28,13 +27,6 @@ function bytesResponse(bytes) {
   return new Response(Buffer.from(bytes), {
     status: 200,
     headers: { 'content-type': 'image/jpeg' },
-  });
-}
-
-function sseResponse(text) {
-  return new Response(text, {
-    status: 200,
-    headers: { 'content-type': 'text/event-stream' },
   });
 }
 
@@ -296,61 +288,4 @@ test('danmu source config read and every save item', async () => {
     app_secret: 'secret',
     enabled: false,
   });
-});
-
-test('startUpdate streams progress events', async () => {
-  const calls = [];
-  const client = await clientFor(calls, {
-    [`POST ${ServerEndpoints.updateStart}`]: () =>
-      sseResponse(
-        'event: update_status\n' +
-          'data: Downloading update...\n' +
-          '\n' +
-          'event: update_start\n' +
-          'data: Update process started. Server will restart.\n' +
-          '\n',
-      ),
-  });
-
-  const events = [];
-  for await (const event of client.server.startUpdate({
-    downloadUrl: 'https://invalid.example/update.bin',
-  })) {
-    events.push(event);
-  }
-  assert.equal(events.length, 2);
-  assert.equal(events[0].event, 'update_status');
-  assert.equal(events[0].data, 'Downloading update...');
-  assert.equal(events[0].isStarted, false);
-  assert.equal(events[1].event, 'update_start');
-  assert.equal(events[1].isStarted, true);
-  assert.deepEqual(JSON.parse(calls[0].init.body), {
-    downloadUrl: 'https://invalid.example/update.bin',
-  });
-});
-
-test('startUpdate surfaces an SSE error event as an exception', async () => {
-  const calls = [];
-  const client = await clientFor(calls, {
-    [`POST ${ServerEndpoints.updateStart}`]: () =>
-      sseResponse(
-        'event: update_status\n' +
-          'data: Downloading update...\n' +
-          '\n' +
-          'event: error\n' +
-          'data: Update failed: connection refused\n' +
-          '\n',
-      ),
-  });
-
-  await assert.rejects(
-    async () => {
-      for await (const _ of client.server.startUpdate({
-        downloadUrl: 'https://invalid.example/update.bin',
-      })) {
-        // Drain until the error event is thrown.
-      }
-    },
-    (error) => error instanceof FlyNarwhalError && /connection refused/.test(error.message),
-  );
 });
