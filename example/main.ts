@@ -20,6 +20,8 @@ const { values, positionals } = parseArgs({
     type: { type: 'string' },
     episode: { type: 'string' },
     path: { type: 'string' },
+    gpu: { type: 'string' },
+    'cpu-fallback': { type: 'string' },
     force: { type: 'string' },
     index: { type: 'string' },
     generation: { type: 'string' },
@@ -111,6 +113,9 @@ Commands:
                             GET /api/analysis/status
   segments --episode <guid> GET /api/analysis/segments
   hardware                  GET /api/analysis/hardware-acceleration
+  gpu-config                GET /api/analysis/gpu-config
+  gpu-save --gpu <device id> [--enabled true] [--cpu-fallback true]
+                            POST /api/analysis/gpu-config
 
 Thumbnails:
   thumbnail-generate --guid <guid> --path <media path> [--force true]
@@ -183,6 +188,19 @@ async function main(): Promise<void> {
       break;
     case 'hardware':
       print(await client.analysis.hardwareAcceleration());
+      break;
+    case 'gpu-config':
+      print(await client.analysis.getGpuDecodeConfig());
+      break;
+    case 'gpu-save':
+      if (!values.gpu) throw new Error('gpu-save requires --gpu <device id>');
+      print(
+        await client.analysis.saveGpuDecodeConfig({
+          hwAccel: values.gpu,
+          hwAccelEnabled: parseBool('enabled', true),
+          hwAccelCpuFallback: parseBool('cpu-fallback', true),
+        }),
+      );
       break;
     case 'thumbnail-generate':
       if (!values.guid) throw new Error('thumbnail-generate requires --guid');

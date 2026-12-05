@@ -212,6 +212,43 @@ export function hardwareAccelerationInfo(json: JsonObject): HardwareAcceleration
   };
 }
 
+export interface GpuDecodeConfig {
+  /** A detected device id such as `gpu0`, or `none` for software decoding. */
+  hwAccel: string;
+  hwAccelEnabled: boolean;
+  hwAccelCpuFallback: boolean;
+  /** The GPU the stored selection resolves to, or `none`. */
+  resolvedGpu: string;
+  raw: JsonObject;
+}
+
+export function gpuDecodeConfig(json: JsonObject): GpuDecodeConfig {
+  return {
+    hwAccel: asString(json.hwAccel, 'none'),
+    hwAccelEnabled: asBool(json.hwAccelEnabled, true),
+    hwAccelCpuFallback: asBool(json.hwAccelCpuFallback, true),
+    resolvedGpu: asString(json.resolvedGpu, 'none'),
+    raw: json,
+  };
+}
+
+/** Editable payload for POST /api/analysis/gpu-config. */
+export interface GpuDecodeConfigRequest {
+  hwAccel: string;
+  hwAccelEnabled: boolean;
+  hwAccelCpuFallback: boolean;
+}
+
+export function gpuDecodeConfigRequestJson(
+  request: GpuDecodeConfigRequest,
+): JsonObject {
+  return {
+    hw_accel: request.hwAccel,
+    hw_accel_enabled: request.hwAccelEnabled,
+    hw_accel_cpu_fallback: request.hwAccelCpuFallback,
+  };
+}
+
 export interface SmartSkipConfig {
   scanIntroduction: boolean;
   scanCredits: boolean;
@@ -250,9 +287,6 @@ export interface SmartSkipConfig {
   blackFrameMinimumPercentage: number;
   blackFrameThreshold: number;
   animeDetection: boolean;
-  hwAccel: string;
-  hwAccelEnabled: boolean;
-  hwAccelCpuFallback: boolean;
   raw: JsonObject;
 }
 
@@ -295,9 +329,6 @@ export function smartSkipConfig(json: JsonObject): SmartSkipConfig {
     blackFrameMinimumPercentage: asInt(json.blackFrameMinimumPercentage, 85),
     blackFrameThreshold: asInt(json.blackFrameThreshold, 28),
     animeDetection: asBool(json.animeDetection),
-    hwAccel: asString(json.hwAccel, 'auto'),
-    hwAccelEnabled: asBool(json.hwAccelEnabled, true),
-    hwAccelCpuFallback: asBool(json.hwAccelCpuFallback, true),
     raw: json,
   };
 }

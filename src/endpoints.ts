@@ -8,6 +8,7 @@ export const ServerEndpoints = {
   segments: '/api/analysis/segments',
   smartSkipConfig: '/api/analysis/smart-skip-config',
   hardwareAcceleration: '/api/analysis/hardware-acceleration',
+  gpuDecodeConfig: '/api/analysis/gpu-config',
   thumbnailsGenerate: '/api/analysis/thumbnails/generate',
   thumbnailsStatus: '/api/analysis/thumbnails/status',
   thumbnailsSprite: '/api/analysis/thumbnails/sprite',

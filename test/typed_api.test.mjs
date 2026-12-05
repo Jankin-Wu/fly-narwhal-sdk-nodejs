@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   FlyNarwhalClient,
   ServerEndpoints,
+  gpuDecodeConfig,
 } from '../dist/src/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -194,6 +195,52 @@ test('trigger without directories sends no body', async () => {
   });
   await client.analysis.triggerThumbnailScan();
   assert.equal(calls[0].init.body, undefined);
+});
+
+test('server-wide GPU decode config read and save', async () => {
+  const calls = [];
+  const client = await clientFor(calls, {
+    [`GET ${ServerEndpoints.gpuDecodeConfig}`]: () =>
+      jsonResponse({
+        hwAccel: 'gpu1',
+        hwAccelEnabled: true,
+        hwAccelCpuFallback: false,
+        resolvedGpu: 'gpu1',
+      }),
+    [`POST ${ServerEndpoints.gpuDecodeConfig}`]: () =>
+      jsonResponse({
+        hwAccel: 'gpu0',
+        hwAccelEnabled: false,
+        hwAccelCpuFallback: true,
+        resolvedGpu: 'gpu0',
+      }),
+  });
+
+  const config = await client.analysis.getGpuDecodeConfig();
+  assert.equal(config.hwAccel, 'gpu1');
+  assert.equal(config.hwAccelEnabled, true);
+  assert.equal(config.hwAccelCpuFallback, false);
+  assert.equal(config.resolvedGpu, 'gpu1');
+  assert.equal(calls[0].method, 'GET');
+
+  const saved = await client.analysis.saveGpuDecodeConfig({
+    hwAccel: 'gpu0',
+    hwAccelEnabled: false,
+    hwAccelCpuFallback: true,
+  });
+  assert.deepEqual(JSON.parse(calls[1].init.body), {
+    hw_accel: 'gpu0',
+    hw_accel_enabled: false,
+    hw_accel_cpu_fallback: true,
+  });
+  assert.equal(saved.hwAccel, 'gpu0');
+  assert.equal(saved.resolvedGpu, 'gpu0');
+
+  const defaults = gpuDecodeConfig({});
+  assert.equal(defaults.hwAccel, 'none');
+  assert.equal(defaults.hwAccelEnabled, true);
+  assert.equal(defaults.hwAccelCpuFallback, true);
+  assert.equal(defaults.resolvedGpu, 'none');
 });
 
 test('danmu source config read and every save item', async () => {

@@ -133,6 +133,12 @@ await client.server.me();
 await client.analysis.status({ type: 'SEASON', guid: seasonGuid });
 await client.analysis.segments(episodeGuid);
 await client.analysis.hardwareAcceleration();
+await client.analysis.getGpuDecodeConfig();
+await client.analysis.saveGpuDecodeConfig({
+  hwAccel: 'gpu0',
+  hwAccelEnabled: true,
+  hwAccelCpuFallback: true,
+});
 await client.analysis.getSmartSkipConfig(userGuid);
 await client.analysis.saveSmartSkipConfig({ userGuid, config });
 
@@ -349,8 +355,8 @@ try {
 ./example/run.sh release arm64 version ...
 ```
 
-可用命令：`version`、`activate`、`me`、`status`、`segments`、`hardware`、
-`thumbnail-generate`、`thumbnail-status`、`thumbnail-sprite`、`scan-config`、`scan-save`、
+可用命令：`version`、`activate`、`me`、`status`、`segments`、`hardware`、`gpu-config`、
+`gpu-save`、`thumbnail-generate`、`thumbnail-status`、`thumbnail-sprite`、`scan-config`、`scan-save`、
 `scan-preview`、`scan-trigger`、`scan-run`、`scan-failures`、`danmu-config`、
 `danmu-dandan-save`、`danmu-fallback-save`、`danmu-fallback-delete`、`danmu-account-save`、
 `danmu-preferred`、`danmu-account-test`、`request`。

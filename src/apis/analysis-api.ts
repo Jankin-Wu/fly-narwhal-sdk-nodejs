@@ -5,6 +5,8 @@ import {
   AnalysisStatus,
   CronPreview,
   EpisodeSegments,
+  GpuDecodeConfig,
+  GpuDecodeConfigRequest,
   HardwareAccelerationInfo,
   SmartSkipConfig,
   ThumbnailCronPreviewRequest,
@@ -20,6 +22,8 @@ import {
   asObjectList,
   cronPreview,
   episodeSegments,
+  gpuDecodeConfig,
+  gpuDecodeConfigRequestJson,
   hardwareAccelerationInfo,
   smartSkipConfig,
   thumbnailCronPreviewRequestJson,
@@ -86,6 +90,26 @@ export class AnalysisApi implements AnalysisWatcherSource {
   async hardwareAcceleration(): Promise<HardwareAccelerationInfo> {
     const data = await this.transport.get(ServerEndpoints.hardwareAcceleration);
     return hardwareAccelerationInfo(asObject(data) ?? {});
+  }
+
+  /**
+   * Server-wide GPU decode setting (server >= 2.1.0). It governs every server
+   * ffmpeg use: analysis scans and thumbnail generation.
+   */
+  async getGpuDecodeConfig(): Promise<GpuDecodeConfig> {
+    const data = await this.transport.get(ServerEndpoints.gpuDecodeConfig);
+    return gpuDecodeConfig(asObject(data) ?? {});
+  }
+
+  /** Saves the server-wide GPU decode setting and returns the stored config. */
+  async saveGpuDecodeConfig(
+    request: GpuDecodeConfigRequest,
+  ): Promise<GpuDecodeConfig> {
+    const data = await this.transport.post(
+      ServerEndpoints.gpuDecodeConfig,
+      gpuDecodeConfigRequestJson(request),
+    );
+    return gpuDecodeConfig(asObject(data) ?? {});
   }
 
   async generateThumbnails(request: ThumbnailGenerateRequest): Promise<ThumbnailStatus> {
