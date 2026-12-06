@@ -121,6 +121,29 @@ client.close();
 
 `serverBaseUrl` 指向飞鲸影视服务端本身（不是 NAS 的飞牛影视媒体端口）。
 
+### 实例 ID
+
+未传 `instanceId` 时，SDK 按与桌面客户端相同的规则生成实例 ID：
+
+| 平台 | 形状 | 示例 |
+|---|---|---|
+| macOS | `<机型>-<芯片>-<client>-<6hex>` | `mac-m4pro-myapp-c5e52e` |
+| Windows | `windows-<设备名>-<client>-<6hex>` | `windows-va6j500-myapp-1a2b3c` |
+| Linux | `<发行版>[-<machine-id 前 8 位>]-<client>-<6hex>` | `ubuntu-a1b2c3d4-myapp-3f9a2b` |
+
+第三段是应用名称，桌面客户端固定为 `fn`。`instanceIdClient` 未设置或为空白时，
+SDK 从当前目录向上查找最近的 `package.json.name` 作为宿主项目名；也可以显式覆盖：
+
+```js
+const client = await FlyNarwhalClient.create({
+  serverBaseUrl: 'https://nas.local:5365',
+  authCode: 'FNK2_...',
+  instanceIdClient: 'myapp',
+});
+```
+
+需要完全自定义时可直接传 `instanceId`，此时不再生成。
+
 ## 主要 API
 
 ```js
