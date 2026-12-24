@@ -162,8 +162,9 @@ async function main(): Promise<void> {
     clientVersion: values['client-version'],
   });
 
-  console.log(`mode=${client.mode} instance=${client.instanceId}`);
-  switch (command) {
+  try {
+    console.log(`mode=${client.mode} instance=${client.instanceId}`);
+    switch (command) {
     case 'version':
       print(await client.server.getVersion());
       break;
@@ -334,6 +335,9 @@ async function main(): Promise<void> {
     default:
       help();
       throw new Error(`unknown command: ${command}`);
+    }
+  } finally {
+    client.close();
   }
 }
 

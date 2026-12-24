@@ -10,7 +10,7 @@ import {
 } from './instance-id';
 import { Transport } from './transport';
 import { ThumbnailPreviewService } from './thumbnail-preview';
-import { loadWhiteboxSigner, type WhiteboxSigner } from './whitebox';
+import { loadWhiteboxSignerAsync } from './whitebox';
 
 /**
  * Entry point for the FlyNarwhal SDK.
@@ -29,12 +29,14 @@ export class FlyNarwhalClient {
 
   private readonly transport: Transport;
   private thumbnailPreviewService?: ThumbnailPreviewService;
+  private readonly closeSigner?: () => void;
 
   private constructor(options: {
     config: ResolvedSdkConfig;
     mode: SdkMode;
     instanceId: string;
     transport: Transport;
+    closeSigner?: () => void;
   }) {
     this.config = options.config;
     this.mode = options.mode;
@@ -43,6 +45,7 @@ export class FlyNarwhalClient {
     this.server = new ServerApi(this.transport);
     this.analysis = new AnalysisApi(this.transport);
     this.danmu = new DanmuApi(this.transport);
+    this.closeSigner = options.closeSigner;
   }
 
   /** Ready-to-use timestamp thumbnails. Created on first access. */
@@ -51,10 +54,11 @@ export class FlyNarwhalClient {
     return this.thumbnailPreviewService;
   }
 
-  /** Present for parity with the Dart SDK; fetch keeps no client handle. */
+  /** Releases client-owned resources and rejects pending white-box signatures. */
   close(): void {
     this.thumbnailPreviewService?.dispose();
     this.thumbnailPreviewService = undefined;
+    this.closeSigner?.();
   }
 
   static async create(config: SdkConfig): Promise<FlyNarwhalClient> {
@@ -73,13 +77,10 @@ export class FlyNarwhalClient {
       });
     }
 
-    let signer: WhiteboxSigner | null = resolved.whiteboxSigner ?? null;
-    if (!signer && resolved.mode === 'release') {
-      signer = loadWhiteboxSigner({
-        mode: resolved.mode,
-        path: resolved.whiteboxPath,
-      });
-    }
+    const ownedSigner = !resolved.whiteboxSigner && resolved.mode === 'release'
+      ? await loadWhiteboxSignerAsync({ mode: resolved.mode, path: resolved.whiteboxPath })
+      : null;
+    const signer = resolved.whiteboxSigner ?? ownedSigner;
 
     const transport = new Transport({
       config: resolved,
@@ -93,6 +94,7 @@ export class FlyNarwhalClient {
       mode: resolved.mode,
       instanceId,
       transport,
+      closeSigner: ownedSigner && 'close' in ownedSigner ? () => ownedSigner.close() : undefined,
     });
   }
 }

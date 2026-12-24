@@ -24,7 +24,7 @@ import {
   smartAnalysisResult,
 } from './models';
 import { buildFnwbMessage, generateFnauth } from './signing';
-import type { WhiteboxSigner } from './whitebox';
+import type { AsyncWhiteboxSigner, WhiteboxSigner } from './whitebox';
 
 export interface ApiResponse {
   statusCode: number;
@@ -58,7 +58,7 @@ export class Transport {
   readonly keyx: Buffer;
 
   private readonly code: Fnk2Code | null;
-  private readonly signer: WhiteboxSigner | null;
+  private readonly signer: WhiteboxSigner | AsyncWhiteboxSigner | null;
   private readonly fetchImpl: typeof fetch;
 
   constructor(options: {
@@ -66,7 +66,7 @@ export class Transport {
     mode: SdkMode;
     instanceId: string;
     code: Fnk2Code | null;
-    signer: WhiteboxSigner | null;
+    signer: WhiteboxSigner | AsyncWhiteboxSigner | null;
     keyx?: Buffer;
   }) {
     this.config = options.config;
@@ -107,7 +107,7 @@ export class Transport {
     path: string,
     options: { method?: string; query?: QueryMap; body?: unknown } = {},
   ): AsyncGenerator<SseEvent> {
-    const request = this.buildRequest(path, {
+    const request = await this.buildRequest(path, {
       ...options,
       accept: 'text/event-stream',
     });
@@ -166,7 +166,7 @@ export class Transport {
       rawBytes?: boolean;
     },
   ): Promise<ApiResponse> {
-    const request = this.buildRequest(path, {
+    const request = await this.buildRequest(path, {
       ...options,
       accept: options.rawBytes ? '*/*' : 'application/json',
     });
@@ -200,7 +200,7 @@ export class Transport {
     return await this.decodeServerEnvelope(decoded, response.status, headers, path);
   }
 
-  private buildRequest(
+  private async buildRequest(
     path: string,
     options: {
       method?: string;
@@ -208,7 +208,7 @@ export class Transport {
       body?: unknown;
       accept: string;
     },
-  ): { url: string; init: RequestInit } {
+  ): Promise<{ url: string; init: RequestInit }> {
     if (!path.startsWith('/')) {
       throw new FlyNarwhalError('API path must start with "/"', { path });
     }
@@ -237,7 +237,7 @@ export class Transport {
     }
     Object.assign(
       headers,
-      this.serverHeaders(path, options.method ?? 'GET', options.query, bodyText),
+      await this.serverHeaders(path, options.method ?? 'GET', options.query, bodyText),
     );
 
     return {
@@ -250,12 +250,12 @@ export class Transport {
     };
   }
 
-  private serverHeaders(
+  private async serverHeaders(
     path: string,
     method: string,
     query: QueryMap | undefined,
     bodyText: string | null,
-  ): Record<string, string> {
+  ): Promise<Record<string, string>> {
     if (!this.code) {
       throw new UnsupportedAuthCodeError(
         'an FNK2 authorization code (FNK2_) is required for /api/** requests',
@@ -285,7 +285,7 @@ export class Transport {
         instanceId: this.instanceId,
         fnauthSig: fnauth.sig,
       });
-      headers.Fnwb = `v=2&sig=${this.signer.sign(message)}`;
+      headers.Fnwb = `v=2&sig=${await this.signer.sign(message)}`;
     }
     if (this.config.clientVersion) {
       headers['X-Client-Version'] = this.config.clientVersion;

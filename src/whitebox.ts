@@ -9,18 +9,37 @@ export interface WhiteboxSigner {
   sign(message: string): string;
 }
 
-interface WhiteboxLoadOptions {
+export interface AsyncWhiteboxSigner {
+  sign(message: string): Promise<string>;
+  /** Rejects queued work and releases an owned worker. Safe to call repeatedly. */
+  close(): void;
+}
+
+export interface WhiteboxLoadOptions {
   mode: SdkMode;
   path?: string;
   signer?: WhiteboxSigner;
   libName?: string | null;
 }
 
+export async function loadWhiteboxSignerAsync(
+  options: WhiteboxLoadOptions,
+): Promise<AsyncWhiteboxSigner | WhiteboxSigner | null> {
+  if (options.signer) return options.signer;
+  if (options.mode === 'dev') return null;
+
+  const { WorkerWhiteboxSigner } = await import('./whitebox-worker-signer');
+  const workerSigner = new WorkerWhiteboxSigner(options);
+  await workerSigner.ready;
+  return workerSigner;
+}
+
 /**
  * Loads the c-shared white-box signer through koffi.
  *
  * Dev builds return null. Release builds require the library and fail closed:
- * a request must never be sent without its build proof.
+ * a request must never be sent without its build proof. Prefer
+ * loadWhiteboxSignerAsync in applications so loading and signing run off-thread.
  */
 export function loadWhiteboxSigner(options: WhiteboxLoadOptions): WhiteboxSigner | null {
   if (options.signer) return options.signer;
