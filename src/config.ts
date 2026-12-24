@@ -9,7 +9,14 @@ export interface SdkConfig {
   serverBaseUrl: string;
   /** Per-client FNK2 code, required for every request. */
   authCode?: string;
+  /** Full instance id, used as-is when provided. */
   instanceId?: string;
+  /**
+   * Third segment of a generated instance id: the application name. When
+   * unset or blank, the SDK resolves the host project's nearest package.json
+   * name. Ignored when `instanceId` is set.
+   */
+  instanceIdClient?: string;
   /** Sent as `X-Client-Version` when provided. Leave unset for legacy behavior. */
   clientVersion?: string;
   /** Explicit mode override; defaults to the build-time mode (release). */

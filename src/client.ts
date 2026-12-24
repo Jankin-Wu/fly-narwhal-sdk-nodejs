@@ -3,7 +3,11 @@ import { DanmuApi } from './apis/danmu-api';
 import { ServerApi } from './apis/server-api';
 import { parseFnk2, type Fnk2Code } from './client-code';
 import { resolveConfig, type ResolvedSdkConfig, type SdkConfig, type SdkMode } from './config';
-import { generateInstanceId, resolveHostEnvironment } from './instance-id';
+import {
+  generateInstanceId,
+  resolveHostProjectName,
+  resolveInstanceIdEnvironment,
+} from './instance-id';
 import { Transport } from './transport';
 import { ThumbnailPreviewService } from './thumbnail-preview';
 import { loadWhiteboxSigner, type WhiteboxSigner } from './whitebox';
@@ -56,10 +60,18 @@ export class FlyNarwhalClient {
   static async create(config: SdkConfig): Promise<FlyNarwhalClient> {
     const resolved = resolveConfig(config);
     const code: Fnk2Code | null = parseFnk2(resolved.authCode);
-    const instanceId =
-      resolved.instanceId && resolved.instanceId.trim().length > 0
-        ? resolved.instanceId.trim()
-        : generateInstanceId(resolveHostEnvironment());
+    let instanceId: string;
+    if (resolved.instanceId && resolved.instanceId.trim().length > 0) {
+      instanceId = resolved.instanceId.trim();
+    } else {
+      const environment = resolveInstanceIdEnvironment();
+      instanceId = generateInstanceId({
+        deviceSegment: environment.deviceSegment,
+        platformSegment: environment.platformSegment,
+        machineSegment: environment.machineSegment,
+        client: resolved.instanceIdClient?.trim() || resolveHostProjectName(),
+      });
+    }
 
     let signer: WhiteboxSigner | null = resolved.whiteboxSigner ?? null;
     if (!signer && resolved.mode === 'release') {
