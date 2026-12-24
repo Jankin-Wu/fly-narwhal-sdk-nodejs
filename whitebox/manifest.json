@@ -3,32 +3,32 @@
   "libraries": {
     "windows-x64": {
       "file": "windows-x64/fly_narwhal_wb.dll",
-      "sha256": "e59c7f14da6c5d6943f5525148de03d3d0975de56b8e6576dc4dc71848170ed6",
-      "size": 3519488
+      "sha256": "d1d9420b19a5c342cc6ddd3cbd13a5b3a23056f2f6b2c61c7d039f3d646b4ee4",
+      "size": 3520000
     },
     "windows-arm64": {
       "file": "windows-arm64/fly_narwhal_wb.dll",
-      "sha256": "c82d74482130a4835a2be7cf2f3d3ba395e05f9921b65b827543796f0354db1e",
+      "sha256": "49ec8460d2bcc195dab321029d9436a27f197220eccc02769389993deb7a8dcd",
       "size": 3378688
     },
     "darwin-x64": {
       "file": "darwin-x64/libfly_narwhal_wb.dylib",
-      "sha256": "b889ff9141aa43329130c37763f082cc0b23beffbba762dae94186134986ddf7",
-      "size": 3570976
+      "sha256": "87e73aa283e0ac1a7346c6ce58986eebfb3f788d4ea5c9dba76c0ec5bbf96447",
+      "size": 3525144
     },
     "darwin-arm64": {
       "file": "darwin-arm64/libfly_narwhal_wb.dylib",
-      "sha256": "e89d91095aa2cafd68037cbba99e75ef763e1a1d792df63aab37a98b5de3f8d2",
-      "size": 3463424
+      "sha256": "bd7a29082ff6d92b11acc2c678bb7f31cc7533f853e59964879479f1e0612ae7",
+      "size": 3445250
     },
     "linux-x64": {
       "file": "linux-x64/libfly_narwhal_wb.so",
-      "sha256": "7b95a456f98ac41956bc58b0ecf16423db10d695c421732d0893fe7895106b8f",
+      "sha256": "11e75424f71c02e7b59398c3a21713d547bf2b5bc75455414c2ac713ae2b200d",
       "size": 3705721
     },
     "linux-arm64": {
       "file": "linux-arm64/libfly_narwhal_wb.so",
-      "sha256": "2972e4ac7e8ae53b4bdc21ebdf16ccb587d41cc9dae5e8f04373be624f11c2ab",
+      "sha256": "733020ff5bb24cf711786411d3adc12f54e4f25bf6eaef6874bf6da0c4d8e656",
       "size": 3672969
     }
   }
